@@ -91,7 +91,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* Hero Headline */}
           <div className="max-w-4xl mx-auto space-y-4">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
-              {SITE_CONFIG.tagline.replace('Starts Here.', '')}{' '}
+              Your Next Opportunity{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
                 Starts Here.
               </span>

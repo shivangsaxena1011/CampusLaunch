@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => handleNavClick('/')}
-          className="flex items-center gap-2 text-left focus:outline-none group hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 text-left focus:outline-none group hover:opacity-90 transition-opacity shrink-0"
         >
           <CampusLaunchLogo variant="compact" height={36} />
           <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.5 rounded-full">
