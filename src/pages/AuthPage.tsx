@@ -17,6 +17,7 @@ import {
 import { UserRole, UserAccount } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { SITE_CONFIG } from '../config/branding';
+import { CampusLaunchLogo } from '../components/common/CampusLaunchLogo';
 
 interface AuthPageProps {
   initialMode: 'login' | 'signup';
@@ -204,10 +205,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   return (
     <div className="max-w-md mx-auto px-4 py-16 space-y-6">
       {/* Brand Icon Header */}
-      <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-blue-500/25">
-          <Rocket className="w-6 h-6 -rotate-45" />
-        </div>
+      <div className="text-center space-y-3">
+        <CampusLaunchLogo variant="icon" height={52} className="mx-auto" />
         <h1 className="text-2xl font-black text-slate-900">
           {isLogin ? `Sign in to ${SITE_CONFIG.name}` : 'Create Your Account'}
         </h1>

@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 110" fill="none">
+  <defs>
+    <!-- Cap Diamond Gradient -->
+    <linearGradient id="clCapGrad" x1="15" y1="10" x2="85" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a192f" />
+      <stop offset="55%" stop-color="#0f2b5c" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <!-- Skull Cap Band Gradient -->
+    <linearGradient id="clBandGrad" x1="25" y1="26" x2="75" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071326" />
+      <stop offset="100%" stop-color="#0f2142" />
+    </linearGradient>
+
+    <!-- "C" Main Crescent Gradient -->
+    <linearGradient id="clCGradient" x1="14" y1="34" x2="85" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00b4d8" />
+      <stop offset="25%" stop-color="#0077b6" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="75%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+
+    <!-- Rocket Upper / Left Wing -->
+    <linearGradient id="clRocketLeft" x1="42" y1="74" x2="92" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
+    </linearGradient>
+
+    <!-- Rocket Lower / Right Wing -->
+    <linearGradient id="clRocketRight" x1="52" y1="84" x2="92" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="60%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+
+    <!-- Tassel Gradient -->
+    <linearGradient id="clTasselGrad" x1="16" y1="26" x2="16" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2b5c" />
+      <stop offset="100%" stop-color="#071326" />
+    </linearGradient>
+
+    <!-- Wordmark "Launch" Gradient -->
+    <linearGradient id="clWordmarkGrad" x1="285" y1="62" x2="430" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== ICON MARK (Left) ==================== -->
+  <g transform="translate(5, 2)">
+    <!-- Skull Cap Band underneath -->
+    <path
+      d="M28 28 C34 40, 70 40, 78 26 C70 36, 34 36, 28 28 Z"
+      fill="url(#clBandGrad)"
+    />
+
+    <!-- Mortarboard Diamond Top -->
+    <polygon
+      points="53,10 92,23 53,36 14,23"
+      fill="url(#clCapGrad)"
+    />
+
+    <!-- Bevel highlight edge -->
+    <polygon
+      points="53,36 92,23 89,25 53,37"
+      fill="#3b82f6"
+      opacity="0.6"
+    />
+    <polygon
+      points="14,23 53,36 53,37 16,25"
+      fill="#1e3a8a"
+      opacity="0.8"
+    />
+
+    <!-- Center Button -->
+    <ellipse cx="53" cy="23" rx="2.4" ry="1.4" fill="#071326" />
+
+    <!-- Tassel Cord Hanging Left -->
+    <path
+      d="M53 23 C30 21, 18 25, 14 32 L14 46"
+      stroke="url(#clTasselGrad)"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <!-- Tassel Drop -->
+    <circle cx="14" cy="48" r="3" fill="#071326" />
+    <path d="M11.5 49 L16.5 49 L17.5 56 L10.5 56 Z" fill="#071326" />
+
+    <!-- "C" Swoosh (Campus Crescent) -->
+    <path
+      d="M48 38
+         C29 38, 14 51, 14 70
+         C14 89, 29 103, 50 103
+         C70 103, 83 92, 86 80
+         C80 83, 71 88, 58 88
+         C39 88, 27 78, 27 69
+         C27 57, 35 50, 47 48
+         C54 47, 61 49, 65 52
+         L71 42
+         C64 39, 56 38, 48 38 Z"
+      fill="url(#clCGradient)"
+    />
+
+    <!-- Inner 3D Crescent Contour -->
+    <path
+      d="M27 69
+         C27 82, 40 94, 58 94
+         C71 94, 80 87, 84 79
+         C76 85, 64 88, 54 87
+         C39 85, 29 77, 27 69 Z"
+      fill="#6d28d9"
+      opacity="0.75"
+    />
+
+    <!-- Launch Rocket Arrow -->
+    <polygon
+      points="93,44 44,76 57,68"
+      fill="url(#clRocketLeft)"
+    />
+    <polygon
+      points="93,44 57,68 65,89"
+      fill="url(#clRocketRight)"
+    />
+    <polygon
+      points="44,76 57,68 52,74"
+      fill="#1e3a8a"
+    />
+    <polygon
+      points="57,68 65,89 59,78"
+      fill="#4338ca"
+    />
+    <line
+      x1="57"
+      y1="68"
+      x2="93"
+      y2="44"
+      stroke="#ffffff"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      opacity="0.8"
+    />
+  </g>
+
+  <!-- ==================== TYPOGRAPHY WORDMARK ==================== -->
+  <g id="wordmark">
+    <!-- "Campus" -->
+    <text
+      x="116"
+      y="66"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      font-size="44"
+      font-weight="900"
+      letter-spacing="-0.03em"
+      fill="#0f172a"
+    >Campus</text>
+
+    <!-- "Launch" -->
+    <text
+      x="288"
+      y="66"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      font-size="44"
+      font-weight="900"
+      letter-spacing="-0.03em"
+      fill="url(#clWordmarkGrad)"
+    >Launch</text>
+
+    <!-- Tagline: "Discover. Build. Launch." -->
+    <text
+      x="120"
+      y="92"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      font-size="13"
+      font-weight="600"
+      letter-spacing="0.32em"
+      fill="#64748b"
+    >DISCOVER. BUILD. LAUNCH.</text>
+  </g>
+</svg>

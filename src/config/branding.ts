@@ -9,6 +9,7 @@ export interface BrandingConfig {
   name: string;
   legalName: string;
   tagline: string;
+  heroHeadline?: string;
   description: string;
   mission: string;
   foundedYear: number;
@@ -47,7 +48,8 @@ export interface BrandingConfig {
 export const SITE_CONFIG: BrandingConfig = {
   name: 'CampusLaunch',
   legalName: 'CampusLaunch Technologies Private Limited',
-  tagline: 'Your Next Opportunity Starts Here.',
+  tagline: 'Discover. Build. Launch.',
+  heroHeadline: 'Your Next Opportunity Starts Here.',
   description:
     'A student-first discovery platform connecting university builders across India with verified hackathons, technical internships, and career-accelerating opportunities.',
   mission:
@@ -56,7 +58,7 @@ export const SITE_CONFIG: BrandingConfig = {
   logo: {
     text: 'Campus',
     accentText: 'Launch',
-    markIcon: 'Rocket',
+    markIcon: 'GraduationRocket',
     showIcon: true,
   },
   contact: {

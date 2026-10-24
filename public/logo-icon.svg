@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <!-- Cap Diamond Gradient -->
+    <linearGradient id="clCapGrad" x1="20" y1="12" x2="95" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a192f" />
+      <stop offset="55%" stop-color="#0f2b5c" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <!-- Skull Cap Band Gradient -->
+    <linearGradient id="clBandGrad" x1="30" y1="28" x2="80" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071326" />
+      <stop offset="100%" stop-color="#0f2142" />
+    </linearGradient>
+
+    <!-- "C" Main Crescent Gradient -->
+    <linearGradient id="clCGradient" x1="16" y1="36" x2="90" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00b4d8" />
+      <stop offset="25%" stop-color="#0077b6" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="75%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+
+    <!-- Rocket Upper / Left Wing -->
+    <linearGradient id="clRocketLeft" x1="45" y1="78" x2="96" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
+    </linearGradient>
+
+    <!-- Rocket Lower / Right Wing -->
+    <linearGradient id="clRocketRight" x1="56" y1="88" x2="96" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="60%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+
+    <!-- Inner Crescent Shadow for 3D Layering -->
+    <linearGradient id="clInnerShadow" x1="30" y1="50" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Tassel Gradient -->
+    <linearGradient id="clTasselGrad" x1="16" y1="28" x2="16" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2b5c" />
+      <stop offset="100%" stop-color="#071326" />
+    </linearGradient>
+  </defs>
+
+  <!-- 1. GRADUATION CAP (MORTARBOARD) -->
+  <!-- Skull Cap Band underneath -->
+  <path
+    d="M32 30 C38 42, 74 42, 82 28 C74 38, 38 38, 32 30 Z"
+    fill="url(#clBandGrad)"
+  />
+
+  <!-- Mortarboard Diamond Top -->
+  <polygon
+    points="57,12 96,25 57,38 18,25"
+    fill="url(#clCapGrad)"
+  />
+
+  <!-- Front Right Bevel Highlight on Cap -->
+  <polygon
+    points="57,38 96,25 93,27 57,39"
+    fill="#3b82f6"
+    opacity="0.6"
+  />
+
+  <!-- Front Left Bevel Edge on Cap -->
+  <polygon
+    points="18,25 57,38 57,39 20,27"
+    fill="#1e3a8a"
+    opacity="0.8"
+  />
+
+  <!-- Center Button on Mortarboard -->
+  <ellipse cx="57" cy="25" rx="2.5" ry="1.5" fill="#071326" />
+
+  <!-- Tassel Cord Hanging Left -->
+  <path
+    d="M57 25 C34 23, 22 27, 18 34 L18 48"
+    stroke="url(#clTasselGrad)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    fill="none"
+  />
+
+  <!-- Tassel End Drop & Fringe -->
+  <circle cx="18" cy="50" r="3.2" fill="#071326" />
+  <path
+    d="M15.5 51 L20.5 51 L21.5 58 L14.5 58 Z"
+    fill="#071326"
+  />
+
+  <!-- 2. "C" SWOOSH (CAMPUS CRESCENT) -->
+  <!-- Main dynamic circular swoop -->
+  <path
+    d="M52 40
+       C33 40, 18 53, 18 72
+       C18 91, 33 105, 54 105
+       C74 105, 87 94, 90 82
+       C84 85, 75 90, 62 90
+       C43 90, 31 80, 31 71
+       C31 59, 39 52, 51 50
+       C58 49, 65 51, 69 54
+       L75 44
+       C68 41, 60 40, 52 40 Z"
+    fill="url(#clCGradient)"
+  />
+
+  <!-- Inner 3D Depth Curve -->
+  <path
+    d="M31 71
+       C31 84, 44 96, 62 96
+       C75 96, 84 89, 88 81
+       C80 87, 68 90, 58 89
+       C43 87, 33 79, 31 71 Z"
+    fill="#6d28d9"
+    opacity="0.75"
+  />
+
+  <!-- Upper Left Inner Shadow overlay -->
+  <path
+    d="M52 40
+       C33 40, 18 53, 18 72
+       C18 80, 22 88, 29 93
+       C24 86, 21 78, 21 70
+       C21 54, 34 43, 51 43
+       L52 40 Z"
+    fill="url(#clInnerShadow)"
+  />
+
+  <!-- 3. LAUNCH ROCKET ARROW (Ascending Trajectory) -->
+  <!-- Left / Upper Facet -->
+  <polygon
+    points="97,46 48,78 61,70"
+    fill="url(#clRocketLeft)"
+  />
+
+  <!-- Right / Lower Facet -->
+  <polygon
+    points="97,46 61,70 69,91"
+    fill="url(#clRocketRight)"
+  />
+
+  <!-- Tail Notch / Depth Inset -->
+  <polygon
+    points="48,78 61,70 56,76"
+    fill="#1e3a8a"
+  />
+  <polygon
+    points="61,70 69,91 63,80"
+    fill="#4338ca"
+  />
+
+  <!-- Center Crease / Light Ridge -->
+  <line
+    x1="61"
+    y1="70"
+    x2="97"
+    y2="46"
+    stroke="#ffffff"
+    stroke-width="1.2"
+    stroke-linecap="round"
+    opacity="0.8"
+  />
+</svg>

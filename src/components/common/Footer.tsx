@@ -1,6 +1,7 @@
 import React from 'react';
-import { Rocket, Mail, MapPin, ShieldCheck, Terminal, Heart } from 'lucide-react';
+import { Mail, MapPin, ShieldCheck, Terminal, Heart } from 'lucide-react';
 import { SITE_CONFIG } from '../../config/branding';
+import { CampusLaunchLogo } from './CampusLaunchLogo';
 
 interface FooterProps {
   navigate: (path: string) => void;
@@ -17,15 +18,9 @@ export const Footer: React.FC<FooterProps> = ({ navigate, onOpenSqlModal }) => {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex items-center gap-2.5 text-left focus:outline-none group"
+              className="flex items-center text-left focus:outline-none group hover:opacity-90 transition-opacity"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                <Rocket className="w-5 h-5 -rotate-45" />
-              </div>
-              <div className="flex items-center">
-                <span className="text-xl font-black tracking-tight text-slate-900">{SITE_CONFIG.logo.text}</span>
-                <span className="text-xl font-black tracking-tight text-blue-600">{SITE_CONFIG.logo.accentText}</span>
-              </div>
+              <CampusLaunchLogo variant="full" showTagline={true} height={44} />
             </button>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
               {SITE_CONFIG.description}

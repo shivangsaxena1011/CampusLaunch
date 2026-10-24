@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { UserAccount, UserRole } from '../../types';
 import { SITE_CONFIG } from '../../config/branding';
+import { CampusLaunchLogo } from './CampusLaunchLogo';
 
 interface NavbarProps {
   currentRoute: string;
@@ -50,23 +51,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => handleNavClick('/')}
-          className="flex items-center gap-2.5 text-left focus:outline-none group"
+          className="flex items-center gap-2 text-left focus:outline-none group hover:opacity-90 transition-opacity"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-            <Rocket className="w-5 h-5 -rotate-45" />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center">
-              <span className="text-xl font-black tracking-tight text-slate-900">{SITE_CONFIG.logo.text}</span>
-              <span className="text-xl font-black tracking-tight text-blue-600">{SITE_CONFIG.logo.accentText}</span>
-              <span className="ml-1 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.2 rounded-full">
-                India
-              </span>
-            </div>
-            <span className="text-[10px] font-medium text-slate-500 -mt-1 hidden sm:block">
-              {SITE_CONFIG.tagline}
-            </span>
-          </div>
+          <CampusLaunchLogo variant="compact" height={36} />
+          <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.5 rounded-full">
+            India
+          </span>
         </button>
 
         {/* Desktop Navigation Links */}
