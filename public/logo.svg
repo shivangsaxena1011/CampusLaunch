@@ -43,7 +43,7 @@
     </linearGradient>
 
     <!-- Wordmark "Launch" Gradient -->
-    <linearGradient id="clWordmarkGrad" x1="280" y1="62" x2="440" y2="62" gradientUnits="userSpaceOnUse">
+    <linearGradient id="clWordmarkGrad" x1="285" y1="62" x2="430" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2563eb" />
       <stop offset="50%" stop-color="#6366f1" />
       <stop offset="100%" stop-color="#8b5cf6" />
@@ -51,7 +51,7 @@
   </defs>
 
   <!-- ==================== ICON MARK (Left) ==================== -->
-  <g transform="translate(4, 2)">
+  <g transform="translate(5, 2)">
     <!-- Skull Cap Band underneath -->
     <path
       d="M28 28 C34 40, 70 40, 78 26 C70 36, 34 36, 28 28 Z"
@@ -142,33 +142,42 @@
       stroke="#ffffff"
       stroke-width="1.2"
       stroke-linecap="round"
-      opacity="0.85"
+      opacity="0.8"
     />
   </g>
 
   <!-- ==================== TYPOGRAPHY WORDMARK ==================== -->
   <g id="wordmark">
-    <!-- Single Text Run with tspan for natural flow without cutoff -->
+    <!-- "Campus" -->
     <text
-      x="112"
+      x="116"
       y="66"
-      font-family="'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
       font-size="44"
       font-weight="900"
       letter-spacing="-0.03em"
-    >
-      <tspan fill="#0f172a">Campus</tspan>
-      <tspan fill="url(#clWordmarkGrad)">Launch</tspan>
-    </text>
+      fill="#0f172a"
+    >Campus</text>
+
+    <!-- "Launch" -->
+    <text
+      x="288"
+      y="66"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      font-size="44"
+      font-weight="900"
+      letter-spacing="-0.03em"
+      fill="url(#clWordmarkGrad)"
+    >Launch</text>
 
     <!-- Tagline: "Discover. Build. Launch." -->
     <text
-      x="116"
+      x="120"
       y="92"
-      font-family="'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-      font-size="12.5"
-      font-weight="700"
-      letter-spacing="0.3em"
+      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      font-size="13"
+      font-weight="600"
+      letter-spacing="0.32em"
       fill="#64748b"
     >DISCOVER. BUILD. LAUNCH.</text>
   </g>
