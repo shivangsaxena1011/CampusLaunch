@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import {
   UserAccount,
   UserProfile,
@@ -32,7 +33,6 @@ import { safeGetStorage, safeSetStorage, generateUuid } from './utils/storage';
 import { isSupabaseConfigured, supabase, logModerationAudit } from './lib/supabase';
 
 // Common Components
-import { TopBanner } from './components/common/TopBanner';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -57,7 +57,7 @@ import { ContactPage } from './pages/ContactPage';
 import { AuthPage } from './pages/AuthPage';
 import { PolicyPage } from './pages/PolicyPage';
 
-const STORAGE_PREFIX = 'campuslaunch_prod_v3_';
+const STORAGE_PREFIX = 'campuslaunch_v4_clean_';
 
 export default function App() {
   // Navigation State
@@ -98,10 +98,62 @@ export default function App() {
     safeGetStorage(STORAGE_PREFIX + 'deletion_requests', INITIAL_DELETION_REQUESTS)
   );
 
-  // Active Session State (Defaults to Aarav Sharma, Student for local dev)
+  // Active Session State (Defaults to null - unauthenticated guest)
   const [activeAccountId, setActiveAccountId] = useState<string | null>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'active_account_id', 'user-student-1')
+    safeGetStorage(STORAGE_PREFIX + 'active_account_id', null)
   );
+
+  // Sync Supabase Auth session on mount
+  useEffect(() => {
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          const userAccount: UserAccount = {
+            id: session.user.id,
+            name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+            email: session.user.email || '',
+            role: (session.user.user_metadata?.role as UserRole) || 'student',
+            createdAt: session.user.created_at,
+          };
+          setAccounts((prev) => {
+            if (prev.some((a) => a.id === userAccount.id)) return prev;
+            return [...prev, userAccount];
+          });
+          setActiveAccountId(userAccount.id);
+        }
+      });
+
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          const userAccount: UserAccount = {
+            id: session.user.id,
+            name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+            email: session.user.email || '',
+            role: (session.user.user_metadata?.role as UserRole) || 'student',
+            createdAt: session.user.created_at,
+          };
+          setAccounts((prev) => {
+            const idx = prev.findIndex((a) => a.id === userAccount.id);
+            if (idx >= 0) {
+              const copy = [...prev];
+              copy[idx] = userAccount;
+              return copy;
+            }
+            return [...prev, userAccount];
+          });
+          setActiveAccountId(userAccount.id);
+        } else {
+          setActiveAccountId(null);
+        }
+      });
+
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
+  }, []);
 
   // UI Modals & Notifications
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
@@ -191,40 +243,6 @@ export default function App() {
     if (!currentUser) return [];
     return applications.filter((a) => a.studentId === currentUser.id);
   }, [applications, currentUser]);
-
-  // Role Switcher Handler (For Test Persona Bar)
-  const handleSwitchRole = (role: UserRole | 'guest') => {
-    if (role === 'guest') {
-      setActiveAccountId(null);
-      notify('Switched to Guest / Unauthenticated mode', 'info');
-      return;
-    }
-    const acc = accounts.find((a) => a.role === role);
-    if (acc) {
-      setActiveAccountId(acc.id);
-      notify(`Switched to ${role.toUpperCase()} persona (${acc.name})`, 'success');
-    }
-  };
-
-  // Reset Sample Database
-  const handleResetDatabase = () => {
-    if (window.confirm('Reset all opportunities, applications, and accounts to initial sample data?')) {
-      setAccounts(INITIAL_ACCOUNTS);
-      setProfiles(INITIAL_PROFILES);
-      setOrganizations(INITIAL_ORGANIZATIONS);
-      setOpportunities(INITIAL_OPPORTUNITIES);
-      setApplications(INITIAL_APPLICATIONS);
-      setSavedOpportunities(INITIAL_SAVED_OPPORTUNITIES);
-      setReportedListings(INITIAL_REPORTED_LISTINGS);
-      setPartnershipInquiries(INITIAL_PARTNERSHIP_INQUIRIES);
-      setContactMessages(INITIAL_CONTACT_MESSAGES);
-      setAuditLogs(INITIAL_AUDIT_LOGS);
-      setDeletionRequests(INITIAL_DELETION_REQUESTS);
-      setActiveAccountId('user-student-1');
-      notify('Sandbox database reset to initial verified sample data!', 'success');
-      navigate('/');
-    }
-  };
 
   // Bookmark / Save Handler
   const handleToggleSave = (opp: Opportunity) => {
@@ -734,17 +752,22 @@ export default function App() {
       case '/admin':
         if (!currentUser || currentRole !== 'admin') {
           return (
-            <div className="max-w-md mx-auto py-20 text-center space-y-4">
-              <h2 className="text-xl font-bold text-slate-800">Admin Authentication Required</h2>
-              <p className="text-xs text-slate-500">
-                Please switch to the Admin Persona using the top test bar to access platform moderation.
-              </p>
+            <div className="max-w-md mx-auto py-24 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto shadow-xs">
+                <ShieldAlert className="w-7 h-7" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-black text-slate-900">403 — Unauthorized Access</h2>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                  This administrative console is restricted to verified platform administrators. Administrative privileges cannot be self-assigned.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => handleSwitchRole('admin')}
-                className="px-5 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-md"
+                onClick={() => navigate('/')}
+                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
               >
-                Switch to Admin Persona
+                Return to Home
               </button>
             </div>
           );
@@ -858,16 +881,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-blue-600 selection:text-white">
-      {/* 1. Top Persona Switcher & Database Status Bar */}
-      <TopBanner
-        currentRole={currentRole}
-        currentUserName={currentUser?.name || 'Guest'}
-        onSwitchRole={handleSwitchRole}
-        onResetDatabase={handleResetDatabase}
-        onOpenSqlModal={() => setSqlModalOpen(true)}
-      />
-
-      {/* 2. Main Navigation Bar */}
+      {/* 1. Main Navigation Bar */}
       <Navbar
         currentRoute={currentRoute}
         navigate={navigate}

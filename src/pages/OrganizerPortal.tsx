@@ -69,26 +69,26 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
   const [formTitle, setFormTitle] = useState('');
   const [formType, setFormType] = useState<OpportunityType>('hackathon');
   const [formCategory, setFormCategory] = useState('Full Stack & Cloud');
-  const [formOrgName, setFormOrgName] = useState('DevHub India Community');
+  const [formOrgName, setFormOrgName] = useState('');
   const [formMode, setFormMode] = useState<OpportunityMode>('online');
   const [formLocation, setFormLocation] = useState('Online / Virtual');
   const [formAppType, setFormAppType] = useState<ApplicationType>('internal');
   const [formExternalUrl, setFormExternalUrl] = useState('');
-  const [formDeadline, setFormDeadline] = useState('2026-11-20');
-  const [formCompensationType, setFormCompensationType] = useState<CompensationType>('prize');
-  const [formCompensationDetails, setFormCompensationDetails] = useState('₹1,00,000 Prize Pool');
-  const [formDuration, setFormDuration] = useState('36 Hours');
-  const [formTeamSize, setFormTeamSize] = useState('2 - 4 Members');
+  const [formDeadline, setFormDeadline] = useState('');
+  const [formCompensationType, setFormCompensationType] = useState<CompensationType>('none');
+  const [formCompensationDetails, setFormCompensationDetails] = useState('');
+  const [formDuration, setFormDuration] = useState('');
+  const [formTeamSize, setFormTeamSize] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [formProblemStatement, setFormProblemStatement] = useState('');
-  const [formEligibility, setFormEligibility] = useState('Open to all engineering college students.');
-  const [formSkills, setFormSkills] = useState<string[]>(['React', 'Node.js', 'PostgreSQL']);
+  const [formEligibility, setFormEligibility] = useState('');
+  const [formSkills, setFormSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  // My Opportunities (created by or belonging to org)
+  // My Opportunities (created strictly by current user)
   const myOpportunities = opportunities.filter(
-    (o) => o.createdBy === currentUser.id || o.organizationName.includes('DevHub') || o.organizationName.includes('Flipkart')
+    (o) => o.createdBy === currentUser.id
   );
 
   // Filtered applicants

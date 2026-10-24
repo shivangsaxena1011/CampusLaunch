@@ -51,11 +51,11 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
       {/* Top Hero */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-          For Campuses, Clubs & High-Growth Startups
+        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
+          For Colleges, Clubs & Organizers
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
-          Amplify Your Campus Hackathon to 50,000+ Student Builders
+          Publish and Manage Verified Hackathons & Student Opportunities
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           Whether you are a university tech society running an annual symposium or a startup hiring software engineering interns, CampusLaunch gives you direct access to ambitious technical students across India.

@@ -11,10 +11,88 @@ import {
   X,
   Share2,
 } from 'lucide-react';
-import { STUDENT_RESOURCE_GUIDES } from '../data/mockData';
+import { SITE_CONFIG } from '../config/branding';
+
+interface ResourceGuide {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  readTime: string;
+  icon: 'Sparkles' | 'FileText' | 'ShieldCheck' | 'Code2';
+  summary: string;
+  highlights: string[];
+}
+
+const STUDENT_RESOURCE_GUIDES: ResourceGuide[] = [
+  {
+    id: 'guide-hackathon-prep',
+    title: 'The Ultimate 36-Hour Hackathon Playbook',
+    subtitle: 'From Idea Selection to Winning the Jury Demo',
+    category: 'Hackathons',
+    readTime: '6 min read',
+    icon: 'Sparkles',
+    summary:
+      'Learn how top student teams structure their time, choose feasible problem statements, build a working vertical slice, and deliver high-impact 3-minute pitches to jury members.',
+    highlights: [
+      'Locking your problem statement within the first 3 hours without scope-creep',
+      'Assigning explicit roles: Architecture & Backend, Frontend UI, Pitch & Video Demo',
+      'The 3-minute pitch formula: Hook, Live MVP Demo, Architecture, Business Impact',
+      'Emergency contingency plans when APIs fail or network latency hits during on-stage demos',
+    ],
+  },
+  {
+    id: 'guide-developer-resume',
+    title: 'Proof-of-Work: The Modern Developer Resume',
+    subtitle: 'Why GitHub Repos Beat Generic College Resumes in 2026',
+    category: 'Career & Internships',
+    readTime: '5 min read',
+    icon: 'FileText',
+    summary:
+      'Cut through automated filters by showcasing verifiable projects with clean README documentation, deployed cloud links, and demonstrable problem-solving capabilities.',
+    highlights: [
+      'Formatting high-impact bullet points: Action verb + Technical tool + Measurable outcome',
+      'Structuring GitHub repository READMEs: Architecture diagrams, setup commands, live demo links',
+      'Highlighting hackathon milestones, open-source pull requests, and technical community talks',
+      'Avoiding generic tutorial clones (To-Do lists, weather apps) in favor of domain-specific tooling',
+    ],
+  },
+  {
+    id: 'guide-internship-safety',
+    title: 'Recognizing Unpaid Training & Certificate Scams',
+    subtitle: 'Student Safety Playbook for Campus Recruiting',
+    category: 'Trust & Safety',
+    readTime: '4 min read',
+    icon: 'ShieldCheck',
+    summary:
+      'Learn how to identify predatory internship offers that demand money for training, certificates, or registration fees before you begin working.',
+    highlights: [
+      'The Golden Rule: Legitimate employers pay you for your work; they never ask you to pay them',
+      'Red flags: Generic offer letters sent within hours of applying without any technical interview',
+      'Verifying corporate identity using Ministry of Corporate Affairs (MCA) records and official domain emails',
+      'How to report suspicious postings directly to the CampusLaunch trust and safety queue',
+    ],
+  },
+  {
+    id: 'guide-system-design',
+    title: 'First-Principles System Design for Beginners',
+    subtitle: 'Architecting Scalable Web Applications as a Student',
+    category: 'Engineering Skills',
+    readTime: '8 min read',
+    icon: 'Code2',
+    summary:
+      'A practical introduction to databases, caching layers, message queues, and API design to help you stand out in technical internship interviews.',
+    highlights: [
+      'Relational vs Document databases: Choosing PostgreSQL vs MongoDB based on data integrity needs',
+      'Authentication fundamentals: JWTs, session tokens, and secure password hashing with bcrypt',
+      'Caching with Redis: Reducing database load and handling high-concurrency requests',
+      'Containerization basics: Writing production Dockerfiles and running reproducible dev environments',
+    ],
+  },
+];
 
 export const ResourcesPage: React.FC = () => {
-  const [selectedGuide, setSelectedGuide] = useState<(typeof STUDENT_RESOURCE_GUIDES)[0] | null>(null);
+  const [selectedGuide, setSelectedGuide] = useState<ResourceGuide | null>(null);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
@@ -22,7 +100,7 @@ export const ResourcesPage: React.FC = () => {
       <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-8 sm:p-12 rounded-3xl relative overflow-hidden shadow-xl space-y-4">
         <div className="inline-flex items-center gap-1.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-bold px-3 py-1 rounded-full">
           <BookOpen className="w-3.5 h-3.5" />
-          <span>CampusLaunch Academy & Resources</span>
+          <span>{SITE_CONFIG.name} Academy & Resources</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
           Student Career & Hackathon Guides
@@ -41,7 +119,7 @@ export const ResourcesPage: React.FC = () => {
             ShieldCheck: <ShieldCheck className="w-6 h-6 text-emerald-500" />,
             Code2: <Code2 className="w-6 h-6 text-purple-500" />,
           };
-          const Icon = icons[guide.icon as keyof typeof icons] || <Sparkles className="w-6 h-6" />;
+          const Icon = icons[guide.icon] || <Sparkles className="w-6 h-6" />;
 
           return (
             <div
@@ -147,16 +225,16 @@ export const ResourcesPage: React.FC = () => {
               <div className="p-4 bg-blue-50/70 rounded-2xl border border-blue-100 text-xs text-blue-900 space-y-1">
                 <p className="font-bold">Next Steps for Indian University Students:</p>
                 <p className="text-blue-800 text-[11px] leading-relaxed">
-                  Apply these standards to your CampusLaunch profile and GitHub repositories. Reviewers and recruiters check live proof-of-work before conducting interview rounds.
+                  Apply these standards to your {SITE_CONFIG.name} profile and GitHub repositories. Reviewers and recruiters check live proof-of-work before conducting interview rounds.
                 </p>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end">
+            <div className="border-t border-slate-100 pt-4 flex justify-end">
               <button
                 type="button"
                 onClick={() => setSelectedGuide(null)}
-                className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs"
               >
                 Close Guide
               </button>

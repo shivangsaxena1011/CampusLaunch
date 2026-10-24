@@ -89,6 +89,17 @@ create table if not exists public.organizations (
 );
 
 -- ============================================================================
+-- 3b. ORGANIZATION MEMBERS TABLE (Associates organizers with organizations)
+-- ============================================================================
+create table if not exists public.organization_members (
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  membership_role text not null default 'member' check (membership_role in ('owner', 'admin', 'member')),
+  created_at timestamptz not null default now(),
+  primary key (organization_id, user_id)
+);
+
+-- ============================================================================
 -- 4. OPPORTUNITIES TABLE
 -- ============================================================================
 create table if not exists public.opportunities (
@@ -246,6 +257,7 @@ create table if not exists public.contact_messages (
 alter table public.user_roles enable row level security;
 alter table public.profiles enable row level security;
 alter table public.organizations enable row level security;
+alter table public.organization_members enable row level security;
 alter table public.opportunities enable row level security;
 alter table public.applications enable row level security;
 alter table public.saved_opportunities enable row level security;
@@ -278,6 +290,20 @@ create policy "Organizers insert organizations" on public.organizations
 
 create policy "Organizers update own organization" on public.organizations
   for update using (created_by = auth.uid() or public.is_admin());
+
+-- 3b. ORGANIZATION MEMBERS: Members can view their memberships; admins manage all
+create policy "Members read own memberships" on public.organization_members
+  for select using (user_id = auth.uid() or public.is_admin());
+
+create policy "Org admins manage members" on public.organization_members
+  for all using (
+    exists (
+      select 1 from public.organization_members
+      where organization_id = public.organization_members.organization_id
+        and user_id = auth.uid()
+        and membership_role in ('owner', 'admin')
+    ) or public.is_admin()
+  );
 
 -- 4. OPPORTUNITIES: Public reads ONLY published & approved opportunities; organizers manage own
 create policy "Public read published opportunities" on public.opportunities

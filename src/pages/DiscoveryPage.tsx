@@ -42,6 +42,7 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
   const [search, setSearch] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedMode, setSelectedMode] = useState<string>('all');
+  const [compensationFilter, setCompensationFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'closing_soon'>('open');
   const [sortBy, setSortBy] = useState<'deadline_asc' | 'created_desc' | 'featured'>('deadline_asc');
   const [visibleCount, setVisibleCount] = useState<number>(9);
@@ -81,6 +82,13 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
           return false;
         }
 
+        // Compensation filter (for internships)
+        if (!isHackathon && compensationFilter !== 'all') {
+          if (compensationFilter === 'paid' && opp.compensationType !== 'paid') return false;
+          if (compensationFilter === 'stipend' && opp.compensationType !== 'stipend') return false;
+          if (compensationFilter === 'unpaid' && opp.compensationType !== 'unpaid') return false;
+        }
+
         // Status filter
         const expired = isOpportunityExpired(opp.registrationDeadline, opp.publicationStatus);
         if (statusFilter === 'open' && expired) {
@@ -115,12 +123,17 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
     setSearch('');
     setSelectedCategory('');
     setSelectedMode('all');
-    setStatusFilter('all');
+    setCompensationFilter('all');
+    setStatusFilter('open');
     setSortBy('deadline_asc');
   };
 
   const hasActiveFilters =
-    Boolean(search) || Boolean(selectedCategory) || selectedMode !== 'all' || statusFilter !== 'open';
+    Boolean(search) ||
+    Boolean(selectedCategory) ||
+    selectedMode !== 'all' ||
+    compensationFilter !== 'all' ||
+    statusFilter !== 'open';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -193,6 +206,20 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
               <option value="offline">In-Person / Onsite</option>
               <option value="hybrid">Hybrid</option>
             </select>
+
+            {/* Compensation Dropdown (Internships only) */}
+            {!isHackathon && (
+              <select
+                value={compensationFilter}
+                onChange={(e) => setCompensationFilter(e.target.value)}
+                className="text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600 text-slate-700"
+              >
+                <option value="all">All Compensation</option>
+                <option value="paid">Paid Salary</option>
+                <option value="stipend">Monthly Stipend</option>
+                <option value="unpaid">Unpaid / Academic</option>
+              </select>
+            )}
 
             {/* Status Dropdown */}
             <select

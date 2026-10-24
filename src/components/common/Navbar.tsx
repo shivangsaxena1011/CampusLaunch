@@ -10,9 +10,10 @@ import {
   Shield,
   Bookmark,
   ChevronDown,
-  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import { UserAccount, UserRole } from '../../types';
+import { SITE_CONFIG } from '../../config/branding';
 
 interface NavbarProps {
   currentRoute: string;
@@ -36,15 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  const navLinks = [
-    { label: 'Hackathons', path: '/hackathons' },
-    { label: 'Internships', path: '/internships' },
-    { label: 'Student Resources', path: '/resources' },
-    { label: 'For Organizations', path: '/organizations' },
-    { label: 'About', path: '/about' },
-    { label: 'Contact', path: '/contact' },
-  ];
-
   const handleNavClick = (path: string) => {
     navigate(path);
     setMobileMenuOpen(false);
@@ -52,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-8 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <button
@@ -60,26 +52,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('/')}
           className="flex items-center gap-2.5 text-left focus:outline-none group"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
             <Rocket className="w-5 h-5 -rotate-45" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center">
-              <span className="text-xl font-black tracking-tight text-slate-900">Campus</span>
-              <span className="text-xl font-black tracking-tight text-blue-600">Launch</span>
-              <span className="ml-1 text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
+              <span className="text-xl font-black tracking-tight text-slate-900">{SITE_CONFIG.logo.text}</span>
+              <span className="text-xl font-black tracking-tight text-blue-600">{SITE_CONFIG.logo.accentText}</span>
+              <span className="ml-1 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.2 rounded-full">
                 India
               </span>
             </div>
             <span className="text-[10px] font-medium text-slate-500 -mt-1 hidden sm:block">
-              Verified Student Opportunities
+              {SITE_CONFIG.tagline}
             </span>
           </div>
         </button>
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center gap-1">
-          {navLinks.map((item) => {
+          {SITE_CONFIG.navigation.primary.map((item) => {
             const isActive =
               currentRoute === item.path ||
               (item.path !== '/' && currentRoute.startsWith(item.path));
@@ -178,20 +170,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all focus:outline-none"
                 >
-                  <img
-                    src={currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100'}
-                    alt={currentUser.name}
-                    className="w-7 h-7 rounded-lg object-cover"
-                  />
+                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
+                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
+                  </div>
                   <span className="text-xs font-semibold text-slate-800 max-w-[100px] truncate">
-                    {currentUser.name.split(' ')[0]}
+                    {currentUser.name ? currentUser.name.split(' ')[0] : 'Account'}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                 </button>
 
                 {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="px-4 py-2.5 border-b border-slate-100">
                       <p className="text-xs font-semibold text-slate-900">{currentUser.name}</p>
                       <p className="text-[11px] text-slate-500 truncate">{currentUser.email}</p>
@@ -248,7 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           className="w-full text-left px-4 py-2 text-xs font-medium text-purple-700 hover:bg-purple-50 flex items-center gap-2"
                         >
                           <Shield className="w-4 h-4 text-purple-500" />
-                          <span>Platform Admin</span>
+                          <span>Admin Console</span>
                         </button>
                       )}
                     </div>
@@ -260,9 +250,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setUserDropdownOpen(false);
                           onLogout();
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2"
                       >
-                        <LogOut className="w-4 h-4" />
+                        <LogOut className="w-4 h-4 text-rose-500" />
                         <span>Sign Out</span>
                       </button>
                     </div>
@@ -275,38 +265,37 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('/login')}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors"
               >
                 Sign In
               </button>
               <button
                 type="button"
                 onClick={() => handleNavClick('/signup')}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-500/20 transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/25 transition-all flex items-center gap-1.5"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Join CampusLaunch</span>
+                <span>Join Platform</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Mobile Menu Button */}
+        <div className="flex lg:hidden items-center gap-2">
           {currentUser && (
             <button
               type="button"
               onClick={() => handleNavClick(currentRole === 'organizer' ? '/organizer' : currentRole === 'admin' ? '/admin' : '/dashboard')}
-              className="p-2 rounded-lg bg-blue-50 text-blue-600 font-semibold text-xs flex items-center gap-1"
+              className="p-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
             >
-              {currentRole === 'organizer' ? <Briefcase className="w-4 h-4" /> : currentRole === 'admin' ? <Shield className="w-4 h-4" /> : <GraduationCap className="w-4 h-4" />}
+              <User className="w-4 h-4" />
             </button>
           )}
-
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none"
+            className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -314,56 +303,63 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
-          <div className="space-y-1">
-            {navLinks.map((item) => (
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+          <nav className="flex flex-col gap-1">
+            {SITE_CONFIG.navigation.primary.map((item) => (
               <button
                 key={item.path}
                 type="button"
                 onClick={() => handleNavClick(item.path)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold ${
-                  currentRoute === item.path ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50'
+                className={`text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  currentRoute === item.path
+                    ? 'bg-blue-50 text-blue-700 font-bold'
+                    : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {item.label}
               </button>
             ))}
-          </div>
+          </nav>
 
-          <div className="pt-4 border-t border-slate-100">
+          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
             {currentUser ? (
-              <div className="space-y-2">
-                <div className="px-3 py-2 bg-slate-50 rounded-xl">
-                  <p className="text-xs font-bold text-slate-900">{currentUser.name}</p>
-                  <p className="text-[11px] text-slate-500">{currentUser.email}</p>
+              <>
+                <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">{currentUser.name}</p>
+                    <p className="text-[11px] text-slate-500">{currentUser.email}</p>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-md">
+                    {currentRole}
+                  </span>
                 </div>
                 {currentRole === 'student' && (
                   <button
                     type="button"
                     onClick={() => handleNavClick('/dashboard')}
-                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-blue-600 hover:bg-blue-50"
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 text-white text-center shadow-xs"
                   >
-                    Student Dashboard
+                    Go to Student Dashboard
                   </button>
                 )}
                 {currentRole === 'organizer' && (
                   <button
                     type="button"
                     onClick={() => handleNavClick('/organizer')}
-                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-blue-600 hover:bg-blue-50"
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 text-white text-center shadow-xs"
                   >
-                    Organizer Portal
+                    Go to Organizer Portal
                   </button>
                 )}
                 {currentRole === 'admin' && (
                   <button
                     type="button"
                     onClick={() => handleNavClick('/admin')}
-                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-purple-600 hover:bg-purple-50"
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-purple-600 text-white text-center shadow-xs"
                   >
-                    Admin Moderation
+                    Go to Admin Dashboard
                   </button>
                 )}
                 <button
@@ -372,26 +368,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     onLogout();
                   }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 text-center"
                 >
                   Sign Out
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => handleNavClick('/login')}
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
+                  className="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 text-center"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => handleNavClick('/signup')}
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold bg-blue-600 text-white hover:bg-blue-700"
+                  className="w-full py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white text-center"
                 >
-                  Join Free
+                  Join Platform
                 </button>
               </div>
             )}

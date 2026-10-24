@@ -71,6 +71,13 @@ export interface Organization {
   updatedAt?: string;
 }
 
+export interface OrganizationMember {
+  organizationId: string;
+  userId: string;
+  membershipRole: 'owner' | 'admin' | 'member';
+  createdAt: string;
+}
+
 export interface Opportunity {
   id: string;
   slug: string;

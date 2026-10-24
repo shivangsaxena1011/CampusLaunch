@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, FileText, Lock, Mail, MapPin } from 'lucide-react';
+import { SITE_CONFIG } from '../config/branding';
 
 interface PolicyPageProps {
   type: 'privacy' | 'terms';
@@ -11,23 +12,23 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ type }) => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="space-y-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60">
           Legal & Compliance
         </span>
         <h1 className="text-3xl font-black text-slate-900">
           {isPrivacy ? 'Privacy Policy & Data Protection' : 'Terms of Service'}
         </h1>
-        <p className="text-xs text-slate-400">
-          Last updated: 24 October 2026 • CampusLaunch Technologies Pvt. Ltd. (Compliant with India DPDP Act 2023)
+        <p className="text-xs text-slate-500">
+          Last updated: 24 October 2026 • {SITE_CONFIG.legalName} ({SITE_CONFIG.badges.dpdpNotice})
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
+      <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
         {isPrivacy ? (
           <>
             <h2 className="text-base font-bold text-slate-900">1. Information We Collect</h2>
             <p>
-              CampusLaunch collects only information necessary to deliver student opportunity discovery and application management. When you register, we store your name, email, college, degree, graduation year, technical skills, and optional resume and portfolio URLs. We never collect Aadhaar numbers, biometric details, or sensitive financial data.
+              {SITE_CONFIG.name} collects only information necessary to deliver student opportunity discovery and application management. When you register, we store your name, email, college, degree, graduation year, technical skills, and optional resume and portfolio URLs. We never collect Aadhaar numbers, biometric details, or sensitive financial data.
             </p>
 
             <h2 className="text-base font-bold text-slate-900">2. Student Data & Resume Privacy</h2>
@@ -37,7 +38,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ type }) => {
 
             <h2 className="text-base font-bold text-slate-900">3. Compliance with India Digital Personal Data Protection (DPDP) Act 2023</h2>
             <p>
-              Under the DPDP Act 2023 and applicable privacy frameworks, CampusLaunch operates as a Data Fiduciary regarding student accounts:
+              Under the DPDP Act 2023 and applicable privacy frameworks, {SITE_CONFIG.name} operates as a Data Fiduciary regarding student accounts:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-xs">
               <li><strong>Right to Access:</strong> You may view all data stored in your account through your Student Dashboard.</li>
@@ -56,36 +57,40 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ type }) => {
               In accordance with Rule 3(2) of the Information Technology Rules and the DPDP Act 2023, the details of our Grievance Officer are:
             </p>
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1">
-              <p><strong>Name:</strong> Vikramaditya Sen, Grievance Officer</p>
-              <p><strong>Address:</strong> CampusLaunch Technologies Pvt. Ltd., Arera Colony, Bhopal, MP 462016, India</p>
-              <p><strong>Email:</strong> <a href="mailto:grievance@campuslaunch.in" className="text-blue-600 underline">grievance@campuslaunch.in</a></p>
+              <p><strong>Designation:</strong> Data Protection & Grievance Officer</p>
+              <p><strong>Entity:</strong> {SITE_CONFIG.legalName}</p>
+              <p><strong>Address:</strong> {SITE_CONFIG.contact.address}</p>
+              <p>
+                <strong>Email:</strong>{' '}
+                <a href={`mailto:${SITE_CONFIG.contact.grievanceEmail}`} className="text-blue-600 underline">
+                  {SITE_CONFIG.contact.grievanceEmail}
+                </a>
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Grievances are acknowledged within 24 hours and addressed within 15 business days.
+              </p>
             </div>
           </>
         ) : (
           <>
             <h2 className="text-base font-bold text-slate-900">1. Acceptance of Terms</h2>
             <p>
-              By accessing CampusLaunch, you agree to comply with our authentic opportunity standards. Students and campus organizers must provide accurate and truthful information.
+              By accessing or using {SITE_CONFIG.name}, you agree to be bound by these Terms of Service. If you do not agree, please do not use the platform.
             </p>
 
-            <h2 className="text-base font-bold text-slate-900">2. Mandatory Zero-Fee Policy for Organizers</h2>
+            <h2 className="text-base font-bold text-slate-900">2. Platform Role & Zero Fees</h2>
             <p>
-              Organizers are strictly prohibited from demanding any registration fee, training charge, or security deposit from students in exchange for internships or employment offers. Any listing violating this rule is permanently banned.
+              {SITE_CONFIG.name} is a discovery and application platform for verified student opportunities across India. We never charge students any fee to browse, register, or apply for hackathons or internships. Organizers demanding unauthorized fees or certification payments are immediately suspended and reported.
             </p>
 
-            <h2 className="text-base font-bold text-slate-900">3. Moderation & Listing Verification</h2>
+            <h2 className="text-base font-bold text-slate-900">3. Organizer Commitments</h2>
             <p>
-              All public listings undergo pre-screening by our Trust & Safety team. CampusLaunch reserves the right to suspend or remove any opportunity containing misleading compensation claims, broken links, or unauthorized brand impersonation.
+              Organizations and hackathon organizers publishing opportunities on {SITE_CONFIG.name} warrant that all information provided—including prize amounts, stipend terms, event dates, and eligibility criteria—is truthful, verified, and free from misleading claims.
             </p>
 
             <h2 className="text-base font-bold text-slate-900">4. Limitation of Liability</h2>
             <p>
-              CampusLaunch facilitates discovery and connection. Hackathon judging outcomes, stipend disbursements, and final hiring offers are determined solely by the participating organizations.
-            </p>
-
-            <h2 className="text-base font-bold text-slate-900">5. Governing Law & Jurisdiction</h2>
-            <p>
-              These terms are governed by the laws of India. Any disputes arising out of or related to these terms shall be subject to the exclusive jurisdiction of the courts located in Bhopal, Madhya Pradesh, India.
+              While {SITE_CONFIG.name} conducts due diligence on listings, we are not responsible for direct outcomes, decisions, or external event cancellations made by third-party organizers.
             </p>
           </>
         )}
