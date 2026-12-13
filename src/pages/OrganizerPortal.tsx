@@ -34,7 +34,7 @@ import {
 } from '../types';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { OpportunityPreviewModal } from '../components/modals/OpportunityPreviewModal';
-import { formatDateIN, slugify } from '../utils/storage';
+import { formatDateIN, safeExternalHref, slugify } from '../utils/storage';
 
 interface OrganizerPortalProps {
   currentUser: UserAccount;
@@ -806,13 +806,13 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
               </div>
             </div>
 
-            {selectedAppReview.resumeReference && (
+            {safeExternalHref(selectedAppReview.resumeReference) && (
               <div className="text-xs">
                 <span className="font-bold text-slate-700 block mb-0.5">Resume Link:</span>
                 <a
-                  href={selectedAppReview.resumeReference}
+                  href={safeExternalHref(selectedAppReview.resumeReference)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-blue-600 hover:underline truncate block"
                 >
                   {selectedAppReview.resumeReference}

@@ -23,7 +23,7 @@ import {
   Check,
 } from 'lucide-react';
 import { Opportunity, UserAccount, UserProfile, Application } from '../types';
-import { formatDateIN, getDaysRemaining, isOpportunityExpired } from '../utils/storage';
+import { formatDateIN, getDaysRemaining, isOpportunityExpired, safeExternalHref, safeHostname } from '../utils/storage';
 
 interface OpportunityDetailPageProps {
   opportunity?: Opportunity;
@@ -339,14 +339,14 @@ export const OpportunityDetailPage: React.FC<OpportunityDetailPageProps> = ({
               </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-400 text-[10px] block font-medium">Official Source Announcement</span>
-                {opportunity.sourceUrl ? (
+                {safeExternalHref(opportunity.sourceUrl) ? (
                   <a
-                    href={opportunity.sourceUrl}
+                    href={safeExternalHref(opportunity.sourceUrl)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-blue-600 hover:underline flex items-center gap-1 font-semibold truncate mt-0.5"
                   >
-                    <span>{new URL(opportunity.sourceUrl).hostname}</span>
+                    <span>{safeHostname(opportunity.sourceUrl, 'Official link')}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 ) : (

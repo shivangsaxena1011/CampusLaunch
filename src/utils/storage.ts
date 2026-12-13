@@ -140,3 +140,32 @@ export function formatMoney(cents: number, currency = 'INR'): string {
     maximumFractionDigits: 0,
   }).format(cents / 100);
 }
+
+/**
+ * Only permit http(s) URLs in user-supplied hrefs / redirects to block
+ * javascript:, data:, vbscript:, and malformed-URL crashes.
+ */
+export function safeExternalHref(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function safeHostname(raw?: string | null, fallback = 'external site'): string {
+  const safe = safeExternalHref(raw);
+  if (!safe) return fallback;
+  try {
+    return new URL(safe).hostname || fallback;
+  } catch {
+    return fallback;
+  }
+}

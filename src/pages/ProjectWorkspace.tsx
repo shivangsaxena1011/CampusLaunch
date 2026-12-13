@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FolderKanban, ArrowRight, CheckCircle2, Clock, Send, GitBranch, ExternalLink, Award, UserCheck, Plus, Trash2 } from 'lucide-react';
 import { EcosystemData, ProjectStage, UserAccount, UserRole } from '../types';
-import { formatDateIN } from '../utils/storage';
+import { formatDateIN, safeExternalHref } from '../utils/storage';
 import { createProjectMilestone, createProjectTask, addProjectMember } from '../lib/repository';
 
 interface ProjectWorkspaceProps {
@@ -127,8 +127,8 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
                   <p className="font-semibold">{e.title}</p>
                   <p className="mt-0.5 text-[12px] text-slate-400">{e.organization} · {formatDateIN(e.issuedAt)}</p>
                   {e.description && <p className="mt-1.5 text-[12px] text-slate-400">{e.description}</p>}
-                  {e.certificateUrl && (
-                    <a href={e.certificateUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-[#22D3EE] hover:underline">
+                  {safeExternalHref(e.certificateUrl) && (
+                    <a href={safeExternalHref(e.certificateUrl)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-[#22D3EE] hover:underline">
                       Certificate <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
@@ -152,11 +152,13 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
                       <p className="text-[12px] text-slate-400">Submitted {formatDateIN(s.createdAt)}{s.notes ? ` · ${s.notes}` : ''}</p>
                     </div>
                     <span className="flex gap-2">
-                      <a href={s.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-[11px] font-bold hover:bg-white/15">
-                        <GitBranch className="h-3.5 w-3.5" /> GitHub
-                      </a>
-                      {s.demoUrl && (
-                        <a href={s.demoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-[11px] font-bold hover:bg-white/15">
+                      {safeExternalHref(s.githubUrl) && (
+                        <a href={safeExternalHref(s.githubUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-[11px] font-bold hover:bg-white/15">
+                          <GitBranch className="h-3.5 w-3.5" /> GitHub
+                        </a>
+                      )}
+                      {safeExternalHref(s.demoUrl) && (
+                        <a href={safeExternalHref(s.demoUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-[11px] font-bold hover:bg-white/15">
                           <ExternalLink className="h-3.5 w-3.5" /> Demo
                         </a>
                       )}
@@ -228,8 +230,8 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
                       ))}
                       {members.length === 0 && <li className="text-[13px] text-slate-500">Team not yet assigned.</li>}
                     </ul>
-                    {project.repositoryUrl && (
-                      <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-bold text-[#22D3EE] hover:underline">
+                    {safeExternalHref(project.repositoryUrl) && (
+                      <a href={safeExternalHref(project.repositoryUrl)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-bold text-[#22D3EE] hover:underline">
                         <GitBranch className="h-4 w-4" /> Project repository
                       </a>
                     )}
@@ -319,9 +321,11 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
               {mySubmissions.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 text-sm">
                   <span>
-                    <a href={s.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-[#22D3EE] hover:underline">
-                      <GitBranch className="h-4 w-4" /> Repository
-                    </a>
+                    {safeExternalHref(s.githubUrl) && (
+                      <a href={safeExternalHref(s.githubUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-[#22D3EE] hover:underline">
+                        <GitBranch className="h-4 w-4" /> Repository
+                      </a>
+                    )}
                     <span className="ml-2 text-[11px] text-slate-500">{formatDateIN(s.createdAt)}</span>
                     {s.mentorFeedback && <span className="block text-[12px] text-slate-400">Mentor: {s.mentorFeedback}</span>}
                   </span>

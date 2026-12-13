@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Briefcase, ArrowRight, CheckCircle2, Circle, FileText, IndianRupee, Users, FolderKanban, Inbox } from 'lucide-react';
 import { EcosystemData, PROJECT_STAGES, UserAccount } from '../types';
 import { PROJECT_LIFECYCLE } from '../config/branding';
-import { formatDateIN, formatMoney } from '../utils/storage';
+import { formatDateIN, formatMoney, safeExternalHref } from '../utils/storage';
 
 interface ClientDashboardProps {
   currentUser: UserAccount;
@@ -161,16 +161,16 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ currentUser, e
                       <ul className="mt-4 space-y-2.5 text-sm">
                         {agreements.map((a) => (
                           <li key={a.id}>
-                            {a.documentUrl ? (
-                              <a href={a.documentUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#22D3EE] hover:underline">{a.title}</a>
+                            {safeExternalHref(a.documentUrl) ? (
+                              <a href={safeExternalHref(a.documentUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#22D3EE] hover:underline">{a.title}</a>
                             ) : <span className="font-semibold text-slate-100">{a.title}</span>}{' '}
                             <span className="text-[11px] text-slate-500">({a.status})</span>
                           </li>
                         ))}
                         {deliverables.map((d) => (
                           <li key={d.id}>
-                            {d.url ? (
-                              <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#22D3EE] hover:underline">{d.title}</a>
+                            {safeExternalHref(d.url) ? (
+                              <a href={safeExternalHref(d.url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#22D3EE] hover:underline">{d.title}</a>
                             ) : <span className="font-semibold text-slate-100">{d.title}</span>}{' '}
                             <span className="text-[11px] text-slate-500">({d.status})</span>
                           </li>

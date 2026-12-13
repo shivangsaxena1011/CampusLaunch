@@ -35,7 +35,7 @@ import {
   PROJECT_STAGES,
 } from '../types';
 import { reviewSubmission } from '../lib/repository';
-import { formatDateIN } from '../utils/storage';
+import { formatDateIN, safeExternalHref } from '../utils/storage';
 
 interface AdminDashboardProps {
   currentUser: UserAccount;
@@ -255,11 +255,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Host: <strong className="text-slate-700">{opp.organizationName}</strong> • Deadline:{' '}
                     {formatDateIN(opp.registrationDeadline)} • Mode: {opp.mode}
                   </p>
-                  {opp.sourceUrl && (
+                  {safeExternalHref(opp.sourceUrl) && (
                     <a
-                      href={opp.sourceUrl}
+                      href={safeExternalHref(opp.sourceUrl)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-[11px] text-blue-600 hover:underline flex items-center gap-1"
                     >
                       <span>Announcement: {opp.sourceUrl}</span>
@@ -394,15 +394,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-xs text-slate-600 line-clamp-2">{org.description}</p>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <a
-                    href={org.website}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-blue-600 hover:underline flex items-center gap-1 font-semibold"
-                  >
-                    <span>Website</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {safeExternalHref(org.website) ? (
+                    <a
+                      href={safeExternalHref(org.website)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline flex items-center gap-1 font-semibold"
+                    >
+                      <span>Website</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="text-slate-400">No website</span>
+                  )}
 
                   <button
                     type="button"
@@ -599,7 +603,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <p className="text-[11px] text-slate-500">
                     {inq.budgetRange ? `Budget: ${inq.budgetRange} · ` : ''}{inq.timeline ? `Timeline: ${inq.timeline} · ` : ''}
                     {inq.technologies.length ? `Tech: ${inq.technologies.join(', ')}` : ''}
-                    {inq.referenceUrl ? <> · <a href={inq.referenceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Reference</a></> : ''}
+                    {safeExternalHref(inq.referenceUrl) ? <> · <a href={safeExternalHref(inq.referenceUrl)} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Reference</a></> : ''}
                   </p>
                   {inq.status === 'new' && onConvertInquiry && (
                     <button type="button" onClick={() => onConvertInquiry(inq)} className="rounded-lg bg-blue-600 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-blue-700">
@@ -666,8 +670,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <span className="text-[11px] text-slate-400">{formatDateIN(s.createdAt)}</span>
                     </div>
                     <p className="text-xs">
-                      <a href={s.githubUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">GitHub submission</a>
-                      {s.demoUrl && <> · <a href={s.demoUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">Live demo</a></>}
+                      {safeExternalHref(s.githubUrl) && <a href={safeExternalHref(s.githubUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">GitHub submission</a>}
+                      {safeExternalHref(s.demoUrl) && <> · <a href={safeExternalHref(s.demoUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">Live demo</a></>}
                       {s.notes ? <span className="text-slate-500"> · {s.notes}</span> : null}
                     </p>
                     {s.mentorFeedback && <p className="text-xs text-slate-600">Feedback: {s.mentorFeedback}</p>}

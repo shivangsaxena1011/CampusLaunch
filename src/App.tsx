@@ -20,7 +20,7 @@ import {
   EMPTY_ECOSYSTEM,
   ProjectStage,
 } from './types';
-import { generateUuid } from './utils/storage';
+import { generateUuid, roleHome, safeExternalHref } from './utils/storage';
 import { isSupabaseConfigured, supabase, fetchUserRoleFromDatabase } from './lib/supabase';
 import {
   fetchCoreData,
@@ -240,6 +240,12 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, [reload]);
+
+  useEffect(() => {
+    if (!authLoading && currentUser && (currentRoute.startsWith('/login') || currentRoute.startsWith('/signup'))) {
+      navigate(roleHome(currentUser.role));
+    }
+  }, [authLoading, currentUser, currentRoute, navigate]);
 
   const currentProfile = useMemo(
     () => profiles.find((p) => p.id === currentUser?.id) || null,
@@ -947,8 +953,9 @@ export default function App() {
           opportunity={externalRedirectOpp}
           onClose={() => setExternalRedirectOpp(null)}
           onConfirm={() => {
-            if (externalRedirectOpp.externalApplicationUrl) {
-              window.open(externalRedirectOpp.externalApplicationUrl, '_blank', 'noopener,noreferrer');
+            const safeUrl = safeExternalHref(externalRedirectOpp.externalApplicationUrl);
+            if (safeUrl) {
+              window.open(safeUrl, '_blank', 'noopener,noreferrer');
             }
             setExternalRedirectOpp(null);
           }}

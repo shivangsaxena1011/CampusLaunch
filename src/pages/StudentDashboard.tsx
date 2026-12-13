@@ -30,7 +30,7 @@ import {
 } from '../types';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { OpportunityCard } from '../components/common/OpportunityCard';
-import { calculateProfileCompletion, formatDateIN } from '../utils/storage';
+import { calculateProfileCompletion, formatDateIN, safeExternalHref } from '../utils/storage';
 
 interface StudentDashboardProps {
   initialTab?: 'overview' | 'applications' | 'saved' | 'profile';
@@ -781,13 +781,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
             </div>
 
-            {selectedAppModal.resumeReference && (
+            {safeExternalHref(selectedAppModal.resumeReference) && (
               <div className="text-xs">
                 <span className="font-bold text-slate-700 block mb-0.5">Resume Reference:</span>
                 <a
-                  href={selectedAppModal.resumeReference}
+                  href={safeExternalHref(selectedAppModal.resumeReference)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-blue-600 hover:underline truncate block"
                 >
                   {selectedAppModal.resumeReference}

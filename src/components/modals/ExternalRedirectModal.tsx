@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExternalLink, X, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { Opportunity } from '../../types';
+import { safeExternalHref, safeHostname } from '../../utils/storage';
 
 interface ExternalRedirectModalProps {
   opportunity: Opportunity;
@@ -13,14 +14,8 @@ export const ExternalRedirectModal: React.FC<ExternalRedirectModalProps> = ({
   onClose,
   onConfirm,
 }) => {
-  let hostname = '';
-  try {
-    if (opportunity.externalApplicationUrl) {
-      hostname = new URL(opportunity.externalApplicationUrl).hostname;
-    }
-  } catch {
-    hostname = opportunity.externalApplicationUrl || 'external site';
-  }
+  const safeUrl = safeExternalHref(opportunity.externalApplicationUrl);
+  const hostname = safeHostname(opportunity.externalApplicationUrl);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
@@ -79,8 +74,9 @@ export const ExternalRedirectModal: React.FC<ExternalRedirectModalProps> = ({
             </button>
             <button
               type="button"
+              disabled={!safeUrl}
               onClick={onConfirm}
-              className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5"
+              className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5"
             >
               <span>Continue to {hostname}</span>
               <ExternalLink className="w-3.5 h-3.5" />
