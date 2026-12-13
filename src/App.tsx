@@ -186,7 +186,23 @@ export default function App() {
     let cancelled = false;
 
     const syncUser = async (user: { id: string; email?: string; user_metadata?: Record<string, unknown>; created_at: string }) => {
-      const dbRole = await fetchUserRoleFromDatabase(user.id);
+      let dbRole = await fetchUserRoleFromDatabase(user.id);
+      if (cancelled) return;
+      // Google (OAuth) sign-up: the account-type chosen on the Register
+      // tab was stashed in sessionStorage before redirect. Claim it
+      // server-side — the RPC only ever grants student/client/organizer,
+      // never mentor/admin. Missing RPC (migration not yet applied)
+      // simply leaves the default student role in place.
+      try {
+        const wanted = sessionStorage.getItem('yf_oauth_role');
+        if (wanted && ['student', 'client', 'organizer'].includes(wanted) && (!dbRole || dbRole === 'student')) {
+          sessionStorage.removeItem('yf_oauth_role');
+          const { data } = await supabase!.rpc('claim_self_service_role', { requested: wanted });
+          if (typeof data === 'string') dbRole = data as UserRole;
+        }
+      } catch {
+        /* keep the database role as-is */
+      }
       if (cancelled) return;
       const role: UserRole = dbRole || 'student';
       setCurrentUser({

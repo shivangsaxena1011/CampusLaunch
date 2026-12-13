@@ -51,6 +51,7 @@ Apply these migrations **in order** in the Supabase SQL Editor:
    roles, business inquiries, client projects, milestones, tasks, team members, submissions,
    deliverables, agreements, invoices, payment records, reviews, mentors, experience records,
    notifications; hardened RLS; server-side sign-up role provisioning; moderation-forcing trigger.
+3. `supabase/migrations/20261214_google_oauth_role_claim.sql` — lets Google OAuth sign-ups claim the student/client/organizer role they picked before redirect (never admin/mentor). For Google sign-in, also enable the Google provider in Supabase Auth (OAuth client from Google Cloud Console; redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
 
 Security model:
 

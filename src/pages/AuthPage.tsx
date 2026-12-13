@@ -66,6 +66,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
     };
   };
 
+  const handleGoogleSignIn = async () => {
+    if (!supabase) {
+      notify(BACKEND_NOT_CONFIGURED_MSG, 'error');
+      return;
+    }
+    // Remember the account type chosen on the Register tab only (a
+    // non-sensitive preference, cleared after use). After the OAuth
+    // redirect, App.tsx claims this role server-side via
+    // claim_self_service_role — Google itself supplies name/email only.
+    try {
+      if (!isLogin) sessionStorage.setItem('yf_oauth_role', role);
+      else sessionStorage.removeItem('yf_oauth_role');
+    } catch {
+      /* storage unavailable — account simply defaults to student */
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/login`,
+        queryParams: { access_type: 'offline', prompt: 'consent' },
+      },
+    });
+    if (error) notify(error.message, 'error');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) {
@@ -264,6 +289,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
               <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1 text-xs font-bold">
                 <button type="button" onClick={() => setIsLogin(true)} className={`rounded-lg py-2 transition ${isLogin ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'}`} aria-pressed={isLogin}>Sign in</button>
                 <button type="button" onClick={() => setIsLogin(false)} className={`rounded-lg py-2 transition ${!isLogin ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'}`} aria-pressed={!isLogin}>Register</button>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleGoogleSignIn()}
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-100 active:scale-[0.99]"
+              >
+                <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+                  <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.3 1.2-4.2 1.2-3.2 0-6-2.2-7-5.1L1.2 17.2C3.2 21.2 7.2 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.2 6.8C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.2l3.8-2.9z"/>
+                  <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.2 0 3.2 2.8 1.2 6.8L5 9.7c1-2.9 3.8-5 7-5z"/>
+                </svg>
+                Continue with Google
+              </button>
+              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500" aria-hidden="true">
+                <span className="h-px flex-1 bg-white/10" /> or with email <span className="h-px flex-1 bg-white/10" />
               </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {!isLogin && (
