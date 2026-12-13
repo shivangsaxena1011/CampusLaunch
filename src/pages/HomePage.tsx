@@ -1,106 +1,27 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Search,
   ArrowRight,
-  ArrowUpRight,
   ShieldCheck,
   GraduationCap,
-  Briefcase,
   Code2,
-  Users,
-  Layers,
   Sparkles,
   CheckCircle2,
   Send,
-  Flame,
-  Network,
-  Handshake,
+  ChevronDown,
+  Layers,
+  Compass,
+  FileCheck2,
   Rocket,
-  ClipboardList,
-  BadgeCheck,
-  Building2,
+  BookOpen,
+  Briefcase,
+  Cpu,
+  Terminal,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { Opportunity } from '../types';
 import { OpportunityCard } from '../components/common/OpportunityCard';
-import { SITE_CONFIG, SERVICES, PROJECT_LIFECYCLE, TECH_STACK } from '../config/branding';
-
-const ForgeScene = lazy(() => import('../components/three/ForgeScene'));
-
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const h = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener('change', h);
-    return () => mq.removeEventListener('change', h);
-  }, []);
-  return reduced;
-}
-
-/** Mounts the WebGL canvas only when near the viewport; static fallback otherwise. */
-function HeroSceneMount() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const reduced = usePrefersReducedMotion();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => setVisible(e.isIntersecting)),
-      { threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className="relative h-[340px] sm:h-[440px] lg:h-[540px] w-full" aria-hidden="true">
-      <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.22),rgba(18,13,36,0.2)_55%,transparent_78%)]" />
-      {reduced ? (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-44 h-44 rounded-full border border-[#8B5CF6]/50 bg-[radial-gradient(circle,rgba(34,211,238,0.35),rgba(139,92,246,0.15)_60%,transparent)]" />
-        </div>
-      ) : visible ? (
-        <Suspense
-          fallback={
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-40 h-40 rounded-full bg-[#8B5CF6]/20 blur-2xl animate-pulse" />
-            </div>
-          }
-        >
-          <ForgeScene />
-        </Suspense>
-      ) : null}
-      <div className="pointer-events-none absolute bottom-3 left-3 forge-glass rounded-xl px-3 py-2 text-[11px] text-slate-300 hidden sm:flex items-center gap-2">
-        <Network className="w-3.5 h-3.5 text-[#22D3EE]" />
-        <span>Core · students · clients · mentors — one ecosystem</span>
-      </div>
-    </div>
-  );
-}
-
-const Reveal = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) => (
-  <motion.div
-    className={className}
-    initial={{ opacity: 0, y: 28 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '-60px' }}
-    transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-  >
-    {children}
-  </motion.div>
-);
-
-const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A78BFA]">
-    <span className="h-px w-8 bg-[#22D3EE]/70" />
-    {children}
-  </span>
-);
+import { INTERNSHIP_DOMAINS, PROJECT_DOMAINS } from '../config/branding';
+import { isValidEmail } from '../utils/storage';
 
 interface HomePageProps {
   opportunities: Opportunity[];
@@ -113,6 +34,98 @@ interface HomePageProps {
   loading: boolean;
 }
 
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Explore Technical Domains',
+    desc: 'Browse internships across 14 engineering, AI/ML, cybersecurity, cloud, design, and analytics tracks.',
+    icon: Compass,
+  },
+  {
+    step: '02',
+    title: 'Submit One Structured Application',
+    desc: 'Share your academic details, technical skills, GitHub/LinkedIn links, motivation statement, and resume securely.',
+    icon: FileCheck2,
+  },
+  {
+    step: '03',
+    title: 'Build Guided Real-World Projects',
+    desc: 'Need practical project experience first? Work with mentors on architecture, prototyping, and deployment.',
+    icon: Cpu,
+  },
+  {
+    step: '04',
+    title: 'Track Progress & Grow',
+    desc: 'Monitor every application status directly from your student dashboard without losing track of submissions.',
+    icon: Rocket,
+  },
+];
+
+const WHY_CAMPUSLAUNCH = [
+  {
+    title: 'Transparent Listings Only',
+    desc: 'Stipends, openings, and deadlines are displayed only when explicitly confirmed. Sample demos are clearly badged.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Built for College Students & Freshers',
+    desc: 'Designed specifically for undergraduate students and first-time applicants entering practical software and tech roles.',
+    icon: GraduationCap,
+  },
+  {
+    title: 'Ethical Project Mentorship',
+    desc: 'Guidance focuses on hands-on coding, architecture understanding, documentation, and real deployment.',
+    icon: BookOpen,
+  },
+  {
+    title: 'Direct Persistent Tracking',
+    desc: 'Every internship application and project inquiry reaches a real database backend with instant confirmation.',
+    icon: Layers,
+  },
+];
+
+const JOURNEY_STEPS = [
+  {
+    phase: 'Stage 1 · Skill Foundation',
+    title: 'Clarify Your Technical Track',
+    desc: 'Pick a focus area across Web, Python, Java, AI/ML, Cloud, Data, UI/UX, QA, or Cybersecurity.',
+  },
+  {
+    phase: 'Stage 2 · Applied Prototype',
+    title: 'Turn Ideas Into Working Systems',
+    desc: 'Use CampusLaunch project mentorship to scope, architect, build, and document a clean working prototype.',
+  },
+  {
+    phase: 'Stage 3 · Internship Readiness',
+    title: 'Apply With Proof of Work',
+    desc: 'Submit structured applications backed by real repositories, portfolio links, and a tailored motivation note.',
+  },
+  {
+    phase: 'Stage 4 · Career Momentum',
+    title: 'Track & Convert Opportunities',
+    desc: 'Follow application updates in your student dashboard and prepare cleanly for technical evaluations.',
+  },
+];
+
+const HOME_FAQS = [
+  {
+    q: 'Who can use CampusLaunch?',
+    a: 'CampusLaunch is built for college students, undergraduates, and recent graduates looking for technical internships and structured mentorship on practical projects.',
+  },
+  {
+    q: 'Are all internship listings paid or guaranteed?',
+    a: 'No. We never invent stipends, openings, or placement claims. Compensation, number of openings, and deadlines appear on a listing only when confirmed by the organizer.',
+  },
+  {
+    q: 'How does "Build Your Project With CampusLaunch" work?',
+    a: 'You submit your domain, preferred tech stack, idea or need for topic selection, and academic timeline. Our team reviews your request to provide mentorship, architecture planning, prototype guidance, and deployment assistance — always focused on genuine learning.',
+  },
+  {
+    q: 'Where do my applications and resume go?',
+    a: 'Applications are stored directly in our secure database backend, and uploaded resumes are placed in private access-controlled storage accessible only to authorized reviewers.',
+  },
+];
+
 export const HomePage: React.FC<HomePageProps> = ({
   opportunities,
   navigate,
@@ -120,519 +133,587 @@ export const HomePage: React.FC<HomePageProps> = ({
   onToggleSave,
   onInitiateApply,
   onSubmitContact,
-  backendConfigured,
   loading,
 }) => {
-  const [query, setQuery] = useState('');
-  const [contact, setContact] = useState({ name: '', email: '', subject: 'General inquiry', message: '' });
+  const [heroSearch, setHeroSearch] = useState('');
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [contact, setContact] = useState({ name: '', email: '', subject: '', message: '' });
+  const [contactSending, setContactSending] = useState(false);
   const [contactSent, setContactSent] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [contactError, setContactError] = useState('');
 
-  const approved = opportunities.filter((o) => o.publicationStatus === 'published' && o.approvalStatus === 'approved');
-  const featured = approved.filter((o) => o.featuredStatus).slice(0, 6);
-  const showcase = (featured.length ? featured : approved).slice(0, 3);
-  const internships = approved.filter((o) => o.type === 'internship').slice(0, 3);
+  const publishedInternships = opportunities.filter(
+    (o) => o.publicationStatus === 'published' && o.approvalStatus === 'approved'
+  );
+  const featuredInternships = publishedInternships.slice(0, 6);
 
-  const submitSearch = (e: React.FormEvent) => {
+  const countByDomain = (domain: string) =>
+    publishedInternships.filter((o) => o.category.toLowerCase() === domain.toLowerCase()).length;
+
+  const handleHeroSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(query.trim() ? `/internships?q=${encodeURIComponent(query.trim())}` : '/internships');
+    const q = heroSearch.trim();
+    navigate(q ? `/internships?q=${encodeURIComponent(q)}` : '/internships');
   };
 
-  const submitContact = async (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSending(true);
+    setContactError('');
+    if (contact.name.trim().length < 2) {
+      setContactError('Please enter your name.');
+      return;
+    }
+    if (!isValidEmail(contact.email)) {
+      setContactError('Please enter a valid email address.');
+      return;
+    }
+    if (contact.message.trim().length < 10) {
+      setContactError('Please share at least 10 characters in your message.');
+      return;
+    }
+    setContactSending(true);
     try {
-      await onSubmitContact(contact);
+      await onSubmitContact({
+        name: contact.name.trim(),
+        email: contact.email.trim(),
+        subject: contact.subject.trim() || 'CampusLaunch General Inquiry',
+        message: contact.message.trim(),
+      });
       setContactSent(true);
-    } catch {
-      /* App already surfaced the error toast */
+      setContact({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setContactError(err instanceof Error ? err.message : 'Unable to send message right now.');
     } finally {
-      setSending(false);
+      setContactSending(false);
     }
   };
 
-  const btnPrimary =
-    'group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#7c3aed] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(139,92,246,0.35)] transition hover:brightness-110 active:scale-[0.98]';
-  const btnGhost =
-    'inline-flex items-center gap-2 rounded-full forge-glass px-6 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10 active:scale-[0.98]';
-
   return (
-    <div className="overflow-x-clip bg-[#080713] text-[#F8FAFC]">
-      {/* ---------- 1. CINEMATIC HERO ---------- */}
-      <section className="relative">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_70%_10%,rgba(139,92,246,0.18),transparent),radial-gradient(ellipse_45%_35%_at_10%_85%,rgba(34,211,238,0.08),transparent)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:pt-24 lg:pb-24">
-          <div className="space-y-7">
-            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-              <span className="forge-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[#A78BFA]">
-                <Flame className="h-3.5 w-3.5 text-[#22D3EE]" />
-                {SITE_CONFIG.parent} × {SITE_CONFIG.name}
-              </span>
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
-            >
-              Where student talent meets <span className="forge-gradient-text">real-world work.</span>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
-            >
-              Youth Forge delivers professional digital products for businesses — built by mentored
-              student teams. CampusLaunch is where those students discover verified internships and
-              real project experience.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="flex flex-wrap items-center gap-3"
-            >
-              <button type="button" onClick={() => navigate('/signup')} className={btnPrimary}>
-                <GraduationCap className="h-4 w-4" /> Join as a student
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </button>
-              <button type="button" onClick={() => navigate('/services#inquiry')} className={btnGhost}>
-                <Briefcase className="h-4 w-4 text-[#22D3EE]" /> Start a project
-              </button>
-            </motion.div>
-
-            <motion.form
-              onSubmit={submitSearch}
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="forge-glass flex max-w-xl items-center gap-2 rounded-2xl p-2"
-              role="search"
-            >
-              <Search className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
-              <label htmlFor="hero-search" className="sr-only">Search opportunities</label>
-              <input
-                id="hero-search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search internships by skill or title — React, Python…"
-                className="w-full bg-transparent text-sm text-white placeholder-slate-400 outline-none"
-              />
-              <button type="submit" className="shrink-0 rounded-xl bg-[#8B5CF6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#7c3aed]">
-                Search
-              </button>
-            </motion.form>
-
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-slate-400">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Verified listings, honest stipends</span>
-              <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-[#22D3EE]" /> Mentored student teams</span>
-              <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-3.5 w-3.5 text-[#A78BFA]" /> No fake stats, no fake clients</span>
-            </div>
-          </div>
-
-          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.25 }}>
-            <HeroSceneMount />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ---------- service ribbon ---------- */}
-      <div className="border-y border-white/8 bg-white/[0.02] py-4 overflow-hidden" aria-hidden="true">
-        <div className="flex w-max animate-marquee gap-10 whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.25em] text-slate-400">
-          {[...SERVICES, ...SERVICES].map((s, i) => (
-            <span key={i} className="inline-flex items-center gap-10">{s}<span className="text-[#22D3EE]">✦</span></span>
-          ))}
-        </div>
-      </div>
-
-      {/* ---------- 2+3. YOUTH FORGE × CAMPUSLAUNCH ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <article className="forge-glass group h-full rounded-[1.75rem] p-8 transition hover:border-[#8B5CF6]/40 sm:p-10">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8B5CF6]/15 text-[#A78BFA]">
-                <Flame className="h-6 w-6" />
+    <div className="bg-slate-50 text-slate-900">
+      {/* 1. HERO SECTION */}
+      <section className="relative overflow-hidden bg-white border-b border-slate-200/80 cl-hero-grid">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22 lg:py-26">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                Student Internships &amp; Practical Project Mentorship
               </div>
-              <Eyebrow>Parent company</Eyebrow>
-              <h2 className="font-display mt-3 text-3xl font-bold">YOUTH FORGE</h2>
-              <p className="mt-1 text-sm font-semibold text-[#22D3EE]">{SITE_CONFIG.parentTagline}</p>
-              <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                Youth Forge is the technology services and product studio: client relationships,
-                engineering delivery, mentorship and quality. Businesses hire us for websites,
-                applications and design — and a structured student team, supervised by mentors,
-                helps build them.
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-slate-900 leading-[1.08]">
+                Launch Your Career.{' '}
+                <span className="cl-gradient-text block sm:inline">Build Your Future.</span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+                Discover meaningful internship opportunities, develop practical skills, and turn your ideas into real-world projects with CampusLaunch.
               </p>
-              <ul className="mt-5 space-y-2 text-sm text-slate-300">
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Clear project lifecycle from inquiry to handover</li>
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Quotation and agreement before development starts</li>
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Client dashboard with milestones, deliverables and invoices</li>
-              </ul>
-              <button type="button" onClick={() => navigate('/services')} className="mt-7 inline-flex items-center gap-1.5 text-sm font-bold text-[#A78BFA] hover:text-white">
-                Explore digital services <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </article>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <article className="h-full rounded-[1.75rem] border border-[#22D3EE]/20 bg-gradient-to-b from-[#21123B]/80 to-[#120D24]/60 p-8 transition hover:border-[#22D3EE]/40 sm:p-10">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#22D3EE]/12 text-[#22D3EE]">
-                <Rocket className="h-6 w-6" />
-              </div>
-              <Eyebrow>Flagship platform</Eyebrow>
-              <h2 className="font-display mt-3 text-3xl font-bold">CampusLaunch</h2>
-              <p className="mt-1 text-sm font-semibold text-[#22D3EE]">{SITE_CONFIG.tagline}</p>
-              <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                CampusLaunch is the opportunity layer: verified internships, skill-based
-                matching, application tracking — and a direct path onto real Youth Forge client
-                projects with named responsibilities, deadlines and mentors.
-              </p>
-              <ul className="mt-5 space-y-2 text-sm text-slate-300">
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Every listing shows mode, duration, skills and compensation honestly</li>
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Unpaid work is labelled unpaid — never dressed up as paid</li>
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> Project experience becomes a verifiable record</li>
-              </ul>
-              <button type="button" onClick={() => navigate('/internships')} className="mt-7 inline-flex items-center gap-1.5 text-sm font-bold text-[#22D3EE] hover:text-white">
-                Browse opportunities <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </article>
-          </Reveal>
-        </div>
-      </section>
 
-      {/* ---------- 4. STUDENT OPPORTUNITIES ---------- */}
-      <section className="border-y border-white/8 bg-[#120D24]/50">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-xl">
-                <Eyebrow>For students</Eyebrow>
-                <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Opportunities with the fine print visible</h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                  Title, organisation, required skills, duration, work mode, compensation, mentorship
-                  and learning outcomes — shown before you apply, not after.
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => navigate('/internships')} className={btnPrimary}>Explore Internships <ArrowRight className="h-4 w-4" /></button>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="mt-10">
-            {loading ? (
-              <div className="forge-glass rounded-3xl p-10 text-center text-sm text-slate-300" role="status">Loading live opportunities…</div>
-            ) : internships.length ? (
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {internships.map((opp) => (
-                  <OpportunityCard key={opp.id} opportunity={opp} navigate={navigate} isSaved={savedOpportunityIds.includes(opp.id)} onToggleSave={() => onToggleSave(opp)} onInitiateApply={onInitiateApply} />
-                ))}
-              </div>
-            ) : (
-              <Reveal>
-                <div className="forge-glass rounded-3xl p-8 text-center sm:p-12">
-                  <GraduationCap className="mx-auto h-10 w-10 text-[#A78BFA]" />
-                  <h3 className="font-display mt-4 text-xl font-bold">No live internships published yet</h3>
-                  <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-                    {backendConfigured
-                      ? 'Opportunities appear here as soon as organisers publish and moderators approve them. Create a student account to be ready to apply.'
-                      : 'This deployment is not connected to its database yet, so no listings can be loaded. Connect Supabase (see README) to publish real opportunities.'}
-                  </p>
-                  <button type="button" onClick={() => navigate('/signup')} className={`${btnPrimary} mt-6`}>Create a student account</button>
+              {/* Quick Domain Search */}
+              <form onSubmit={handleHeroSearchSubmit} className="max-w-xl">
+                <div className="flex flex-col sm:flex-row gap-2.5 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-lg shadow-blue-950/5">
+                  <div className="relative flex-1 flex items-center">
+                    <Search className="w-4 h-4 text-slate-400 ml-3 shrink-0" />
+                    <input
+                      type="text"
+                      value={heroSearch}
+                      onChange={(e) => setHeroSearch(e.target.value)}
+                      placeholder="Search roles, domains (e.g. Python, React, AI/ML)..."
+                      aria-label="Search internships or technical domains"
+                      className="w-full px-3 py-2.5 text-sm bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors shrink-0"
+                  >
+                    Find Internships
+                  </button>
                 </div>
-              </Reveal>
-            )}
+              </form>
+
+              {/* Hero CTAs */}
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => navigate('/internships')}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all"
+                >
+                  Explore Internships
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/build-project')}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-blue-300 text-sm font-semibold transition-all"
+                >
+                  <Code2 className="w-4 h-4 text-blue-600" />
+                  Build Your Project
+                </button>
+              </div>
+            </div>
+
+            {/* Right Interactive Career Preview Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 p-1 shadow-xl shadow-blue-900/10">
+                <div className="rounded-[1.35rem] bg-white p-6 sm:p-7 space-y-5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <Briefcase className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">Student Launchpad</p>
+                        <h2 className="text-base font-bold text-slate-900">Career &amp; Project Workspace</h2>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
+                      14 Tracks
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">Structured Internship Discovery</p>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Filter opportunities by domain, required skills, duration, and remote/hybrid/on-site mode.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">Verified Application &amp; Resume Workflow</p>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Submit your resume, academic details, GitHub/LinkedIn, and track application status live.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                      <CheckCircle2 className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">Build Your Project With CampusLaunch</p>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Get mentorship for prototype engineering, final-year planning, and production deployment.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
+                    <span>Ready to start your application?</span>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/apply')}
+                      className="font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                    >
+                      Apply Now <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ---------- 5. DIGITAL SERVICES ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <Reveal>
-          <Eyebrow>Youth Forge services</Eyebrow>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-display max-w-xl text-3xl font-bold sm:text-4xl">Professional builds, powered by a student delivery team</h2>
-            <button type="button" onClick={() => navigate('/services#inquiry')} className={btnGhost}>
-              Start an inquiry <ArrowRight className="h-4 w-4 text-[#22D3EE]" />
+      {/* 2. FEATURED INTERNSHIP DOMAINS (14 CATEGORIES) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Explore By Track</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Featured Internship Domains</h2>
+            <p className="text-sm text-slate-600 mt-2 max-w-2xl">
+              Select a technical track to explore current openings, skill requirements, and project-ready pathways.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/internships')}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+          >
+            View All Domains <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {INTERNSHIP_DOMAINS.map((domain) => {
+            const count = countByDomain(domain);
+            return (
+              <button
+                key={domain}
+                type="button"
+                onClick={() => navigate(`/internships?category=${encodeURIComponent(domain)}`)}
+                className="group text-left p-4 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-400 hover:shadow-md hover:shadow-blue-950/5 transition-all flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700 transition-colors truncate">
+                    {domain}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {count > 0 ? `${count} listed` : 'Explore track'}
+                  </p>
+                </div>
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. LATEST INTERNSHIPS */}
+      <section className="bg-white border-y border-slate-200/80 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Openings &amp; Previews</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Current Internship Listings</h2>
+              <p className="text-sm text-slate-600 mt-2 max-w-2xl">
+                Every listing displays confirmed details only. Demo/sample previews are explicitly labeled so students never confuse sample formats with live seats.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/internships')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition-colors self-start md:self-auto"
+            >
+              Browse All Internships <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {SERVICES.map((s, i) => (
-            <Reveal key={s} delay={i * 0.04}>
-              <button
-                type="button"
-                onClick={() => navigate(`/services?category=${encodeURIComponent(s)}#inquiry`)}
-                className="forge-glass group h-full w-full rounded-2xl p-5 text-left transition hover:border-[#8B5CF6]/50 hover:bg-[#21123B]/60"
-              >
-                <span className="font-display text-[11px] font-bold text-[#22D3EE]">{String(i + 1).padStart(2, '0')}</span>
-                <span className="mt-2 block text-sm font-semibold leading-snug">{s}</span>
-                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#A78BFA] opacity-0 transition group-hover:opacity-100">
-                  Enquire <ArrowUpRight className="h-3 w-3" />
-                </span>
-              </button>
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
-      {/* ---------- 6+7. HOW THE ECOSYSTEM WORKS ---------- */}
-      <section className="border-y border-white/8 bg-[#120D24]/50">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <Reveal>
-            <Eyebrow>How the ecosystem works</Eyebrow>
-            <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">A business problem in. A mentored student team out.</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: ClipboardList, step: '01', title: 'Business brings a brief', text: 'A client submits an inquiry with goals, budget range and timeline. Youth Forge analyses requirements — no code, no commitment confusion.' },
-              { icon: Users, step: '02', title: 'Team is assembled', text: 'Students with matching skills are invited onto the project with defined frontend, backend or design responsibilities and a named mentor.' },
-              { icon: Code2, step: '03', title: 'Build, review, ship', text: 'Milestones and tasks are tracked in the workspace. Mentors review GitHub submissions before anything reaches the client.' },
-              { icon: Handshake, step: '04', title: 'Handover & experience', text: 'The client receives deliverables and documentation. Students earn a verifiable experience record for their profile.' },
-            ].map((x, i) => (
-              <Reveal key={x.step} delay={i * 0.08}>
-                <div className="forge-glass relative h-full overflow-hidden rounded-3xl p-6">
-                  <span className="font-display absolute right-5 top-4 text-4xl font-bold text-white/6">{x.step}</span>
-                  <x.icon className="h-7 w-7 text-[#22D3EE]" />
-                  <h3 className="font-display mt-4 text-base font-bold">{x.title}</h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-slate-400">{x.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={0.1}>
-            <div className="mt-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">Client project lifecycle — tracked live in your dashboard</p>
-              <ol className="mt-5 flex flex-wrap gap-2">
-                {PROJECT_LIFECYCLE.map((stage, i) => (
-                  <li key={stage} className="inline-flex items-center gap-2">
-                    <span className="forge-glass rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-slate-200">
-                      <span className="mr-1.5 text-[#22D3EE]">{i + 1}.</span>{stage}
-                    </span>
-                    {i < PROJECT_LIFECYCLE.length - 1 && <ArrowRight className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />}
-                  </li>
-                ))}
-              </ol>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-64 rounded-2xl bg-slate-100 animate-pulse border border-slate-200" />
+              ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---------- 8. FEATURED PROJECTS / WORK ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <Reveal>
-          <Eyebrow>Featured work</Eyebrow>
-          <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Work students can point to</h2>
-          <p className="mt-3 max-w-xl text-sm text-slate-400">
-            Featured opportunities and, as Youth Forge projects are delivered with client permission,
-            the products student teams built. Nothing here is staged for show.
-          </p>
-        </Reveal>
-        <div className="mt-10">
-          {showcase.length ? (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {showcase.map((opp) => (
-                <OpportunityCard key={opp.id} opportunity={opp} navigate={navigate} isSaved={savedOpportunityIds.includes(opp.id)} onToggleSave={() => onToggleSave(opp)} onInitiateApply={onInitiateApply} />
+          ) : featuredInternships.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredInternships.map((opp) => (
+                <OpportunityCard
+                  key={opp.id}
+                  opportunity={opp}
+                  navigate={navigate}
+                  isSaved={savedOpportunityIds.includes(opp.id)}
+                  onToggleSave={() => onToggleSave(opp)}
+                  onInitiateApply={() => onInitiateApply(opp)}
+                />
               ))}
             </div>
           ) : (
-            <Reveal>
-              <div className="forge-glass rounded-3xl p-8 text-center sm:p-12">
-                <Layers className="mx-auto h-10 w-10 text-[#A78BFA]" />
-                <h3 className="font-display mt-4 text-xl font-bold">Client projects will be showcased here</h3>
-                <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-                  Delivered Youth Forge client work is published only with the client&apos;s permission.
-                  Until then, browse live student opportunities above.
-                </p>
-                <button type="button" onClick={() => navigate('/services')} className={`${btnGhost} mt-6`}>Become our next case study</button>
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center max-w-2xl mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+                <Briefcase className="w-6 h-6" />
               </div>
-            </Reveal>
+              <h3 className="text-lg font-bold text-slate-900">New Verified Internships Are Added Regularly</h3>
+              <p className="text-sm text-slate-600">
+                We only display real, vetted listings when partners publish them. Submit a general internship interest profile or start building a practical portfolio project with our mentors while new roles are published.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => navigate('/apply')}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+                >
+                  Submit Student Application Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/build-project')}
+                  className="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-slate-800 text-sm font-semibold transition-colors"
+                >
+                  Build Your Project
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </section>
 
-      {/* ---------- 9. TECH STACK ---------- */}
-      <section className="border-y border-white/8 bg-[#120D24]/50">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div>
-                <Eyebrow>Technology stack</Eyebrow>
-                <h2 className="font-display mt-3 text-2xl font-bold sm:text-3xl">The tools this platform — and client work — run on</h2>
-              </div>
-              <ul className="flex max-w-xl flex-wrap gap-2">
-                {TECH_STACK.map((t) => (
-                  <li key={t} className="rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[12px] font-semibold text-slate-200">{t}</li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+      {/* 4. HOW IT WORKS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Simple Workflow</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">How CampusLaunch Works</h2>
+          <p className="text-sm text-slate-600 mt-2">
+            From picking your technical track to submitting a verified internship application or completing a working prototype.
+          </p>
         </div>
-      </section>
 
-      {/* ---------- 10. WHY YOUTH FORGE ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <Reveal>
-          <Eyebrow>Why work with us</Eyebrow>
-          <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">A services business with a training mission — run like both</h2>
-        </Reveal>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {[
-            { icon: ShieldCheck, title: 'Accountable delivery', text: 'Fixed lifecycle, written agreement, milestone approvals and a client dashboard. You always know what stage your project is in.' },
-            { icon: Users, title: 'Mentored student teams', text: 'Lower cost than a conventional agency, supervised by mentors who review the work before you see it. Fresh skills, current tooling.' },
-            { icon: Sparkles, title: 'Honest by default', text: 'Real prices in proposals, real deadlines in dashboards, real payment records. We do not invent clients, metrics — or payment confirmations.' },
-          ].map((x, i) => (
-            <Reveal key={x.title} delay={i * 0.08}>
-              <div className="forge-glass h-full rounded-3xl p-7">
-                <x.icon className="h-7 w-7 text-[#A78BFA]" />
-                <h3 className="font-display mt-4 text-lg font-bold">{x.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{x.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- 11+12. DUAL CTA ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <div className="relative h-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#21123B] to-[#120D24] p-8 ring-1 ring-[#8B5CF6]/30 sm:p-10">
-              <GraduationCap className="h-9 w-9 text-[#22D3EE]" />
-              <h3 className="font-display mt-4 text-2xl font-bold">Students: build a record, not just a résumé</h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                Apply to verified opportunities, track every application, and get assigned to real
-                Youth Forge projects with mentors, tasks and deadlines.
-              </p>
-              <button type="button" onClick={() => navigate('/signup')} className={`${btnPrimary} mt-7`}>
-                Create your student account <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="relative h-full overflow-hidden rounded-[1.75rem] bg-[#F8FAFC] p-8 text-[#080713] sm:p-10">
-              <Building2 className="h-9 w-9 text-[#7c3aed]" />
-              <h3 className="font-display mt-4 text-2xl font-bold">Businesses: get a product, watch it being built</h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                Tell us about your project. We respond with analysis and a quotation — timeline and
-                payment terms are agreed in writing before any development begins.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/services#inquiry')}
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#080713] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#21123B] active:scale-[0.98]"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {HOW_IT_WORKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.step}
+                className="rounded-2xl bg-white border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition-shadow space-y-3"
               >
-                Start a project inquiry <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </div>
-          </Reveal>
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                    Step {item.step}
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* ---------- 13. FAQ ---------- */}
-      <section className="border-t border-white/8 bg-[#120D24]/50">
-        <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:py-28">
-          <Reveal>
-            <Eyebrow>Questions</Eyebrow>
-            <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Straight answers</h2>
-          </Reveal>
-          <div className="mt-10 space-y-3">
-            {[
-              {
-                q: 'Are students paid for project work?',
-                a: 'It depends on the engagement and is stated before anyone applies. CampusLaunch labels compensation explicitly: stipend, paid, prize — or unpaid. Unpaid learning opportunities are never presented as paid work, and completing one is recorded as experience, not employment.',
-              },
-              {
-                q: 'How does Youth Forge price client work?',
-                a: 'Every inquiry goes through requirement analysis first. You receive a written quotation with scope, milestones, timeline and payment schedule, and work begins only after agreement. There is no online checkout and no payment is confirmed automatically — invoices are issued and recorded manually.',
-              },
-              {
-                q: 'Who actually builds our product?',
-                a: 'A student team assembled for your project\u2019s skill set, supervised by a mentor who reviews submissions and approves milestones. You can see the assigned team, tasks and progress in the client dashboard.',
-              },
-              {
-                q: 'How are students selected for a project team?',
-                a: 'Youth Forge administrators invite students based on their CampusLaunch profiles — skills, GitHub/portfolio links and past applications. Roles (frontend, backend, design, QA) and deadlines are defined per project, not improvised.',
-              },
-              {
-                q: 'What happens to my data?',
-                a: 'Accounts, profiles and applications live in a secured database with row-level access rules: students see only their own data, clients only their projects, administrators only under audit. You can request erasure from your dashboard. See the Privacy Policy for details.',
-              },
-              {
-                q: 'I organise an internship. How do I list it?',
-                a: 'Create an organiser account, publish the listing with full compensation and schedule details, and our moderators verify it before it goes live. Listings that demand fees or misstate stipends are rejected.',
-              },
-            ].map((f) => (
-              <details key={f.q} className="forge-glass group rounded-2xl px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-bold text-slate-100 focus:outline-none">
-                  {f.q}
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#22D3EE] transition-transform group-open:rotate-90" />
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">{f.a}</p>
-              </details>
+      {/* 5. BUILD YOUR PROJECT WITH CAMPUSLAUNCH */}
+      <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white py-16 border-y border-blue-900/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
+                <Terminal className="w-3.5 h-3.5" />
+                Practical Project Development Support
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+                Build Your Project With CampusLaunch
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Have an academic project idea but unsure how to architect it? Need guidance choosing a practical topic, building a working prototype, writing clear technical documentation, or deploying live?
+              </p>
+              <ul className="space-y-2.5 text-sm text-slate-200">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
+                  <span>Structured mentorship focused on genuine understanding and hands-on engineering.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
+                  <span>Topic selection, system design, working prototype build, documentation &amp; deployment help.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
+                  <span>Academic-integrity aligned: zero fabricated research or misrepresentation.</span>
+                </li>
+              </ul>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/build-project')}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-blue-950 hover:bg-blue-50 text-sm font-bold shadow-lg transition-colors"
+                >
+                  Request Project Guidance
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {PROJECT_DOMAINS.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => navigate(`/build-project?domain=${encodeURIComponent(cat)}`)}
+                  className="text-left p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-sky-300/40 transition-all group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-white">{cat}</span>
+                    <ArrowRight className="w-4 h-4 text-sky-300 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1">Prototype, architecture &amp; mentor guidance</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. WHY CAMPUSLAUNCH & STUDENT JOURNEY */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+        <div>
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Platform Principles</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Why Students Choose CampusLaunch</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {WHY_CAMPUSLAUNCH.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Student Journey */}
+        <div className="rounded-3xl bg-white border border-slate-200 p-7 sm:p-10 shadow-sm">
+          <div className="max-w-2xl mb-8">
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Growth Path</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">The Student Journey</h2>
+            <p className="text-sm text-slate-600 mt-2">
+              Designed to bridge classroom coursework and practical engineering experience step by step.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {JOURNEY_STEPS.map((stage, idx) => (
+              <div key={stage.phase} className="relative p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">{stage.phase}</span>
+                <h3 className="text-base font-bold text-slate-900">{stage.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{stage.desc}</p>
+                {idx < JOURNEY_STEPS.length - 1 && (
+                  <span className="hidden lg:block absolute top-1/2 -right-3 text-slate-300 font-bold" aria-hidden="true">
+                    &rarr;
+                  </span>
+                )}
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- 14. CONTACT ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <Reveal>
+      {/* 7. FAQ & CONTACT SECTION */}
+      <section className="bg-white border-t border-slate-200/80 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* FAQ Column */}
+          <div className="lg:col-span-6 space-y-5">
             <div>
-              <Eyebrow>Contact</Eyebrow>
-              <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Talk to a human</h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-                Students: questions about listings or your profile. Businesses: anything about a project
-                that isn&apos;t covered by the inquiry form. We reply by email — no chatbots pretending to help.
-              </p>
-              <div className="mt-6 space-y-3 text-sm">
-                <button type="button" onClick={() => navigate('/contact')} className="inline-flex items-center gap-2 font-semibold text-[#A78BFA] hover:text-white">
-                  Full contact page <ArrowUpRight className="h-4 w-4" />
-                </button>
-                <p className="text-slate-500">For project work, the <button type="button" onClick={() => navigate('/services#inquiry')} className="font-semibold text-[#22D3EE] underline-offset-4 hover:underline">inquiry form</button> gives us everything needed for a proper quotation.</p>
-              </div>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Common Questions</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Frequently Asked Questions</h2>
             </div>
-          </Reveal>
-          <Reveal delay={0.1}>
+
+            <div className="space-y-3">
+              {HOME_FAQS.map((faq, idx) => {
+                const open = openFaqIdx === idx;
+                return (
+                  <div key={faq.q} className="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(open ? null : idx)}
+                      aria-expanded={open}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 hover:bg-slate-100/70 transition-colors"
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-500 transition-transform shrink-0 ${open ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    {open && <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed">{faq.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/faq')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+            >
+              Read all FAQs <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Direct Contact Form Column */}
+          <div className="lg:col-span-6 rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h3 className="text-xl font-bold text-slate-900">Get in Touch With CampusLaunch</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Questions about an internship application, student project support, or hosting internship opportunities?
+            </p>
+
             {contactSent ? (
-              <div className="forge-glass rounded-3xl p-8 text-center" role="status">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
-                <h3 className="font-display mt-4 text-lg font-bold">Message sent</h3>
-                <p className="mt-2 text-sm text-slate-400">We&apos;ve received it and will reply to {contact.email}.</p>
-                <button type="button" onClick={() => { setContactSent(false); setContact({ name: '', email: '', subject: 'General inquiry', message: '' }); }} className={`${btnGhost} mt-5`}>
-                  Send another
+              <div className="mt-6 rounded-2xl bg-emerald-50 border border-emerald-200 p-6 text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+                <p className="text-base font-bold text-emerald-900">Message Received</p>
+                <p className="text-sm text-emerald-700">Thank you for contacting CampusLaunch. Our team will respond shortly.</p>
+                <button
+                  type="button"
+                  onClick={() => setContactSent(false)}
+                  className="text-xs font-semibold text-emerald-800 underline pt-1"
+                >
+                  Send another inquiry
                 </button>
               </div>
             ) : (
-              <form onSubmit={submitContact} className="forge-glass space-y-4 rounded-3xl p-6 sm:p-8">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="hc-name" className="mb-1.5 block text-[12px] font-bold text-slate-300">Name *</label>
-                    <input id="hc-name" required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE]" placeholder="Your name" />
+              <form onSubmit={handleContactSubmit} className="mt-5 space-y-4">
+                {contactError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                    {contactError}
                   </div>
-                  <div>
-                    <label htmlFor="hc-email" className="mb-1.5 block text-[12px] font-bold text-slate-300">Email *</label>
-                    <input id="hc-email" required type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE]" placeholder="you@example.com" />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="hc-subject" className="mb-1.5 block text-[12px] font-bold text-slate-300">Subject *</label>
-                  <input id="hc-subject" required value={contact.subject} onChange={(e) => setContact({ ...contact, subject: e.target.value })} className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE]" />
-                </div>
-                <div>
-                  <label htmlFor="hc-msg" className="mb-1.5 block text-[12px] font-bold text-slate-300">Message *</label>
-                  <textarea id="hc-msg" required rows={4} value={contact.message} onChange={(e) => setContact({ ...contact, message: e.target.value })} className="w-full resize-none rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE]" placeholder="How can we help?" />
-                </div>
-                <button type="submit" disabled={sending} className={`${btnPrimary} disabled:opacity-60`}>
-                  <Send className="h-4 w-4" /> {sending ? 'Sending…' : 'Send message'}
-                </button>
-                {!backendConfigured && (
-                  <p className="text-[11px] text-amber-300/90">Note: this deployment&apos;s database isn&apos;t connected yet, so sending will fail until it is configured.</p>
                 )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="home-contact-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      id="home-contact-name"
+                      type="text"
+                      required
+                      value={contact.name}
+                      onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                      placeholder="Your name"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="home-contact-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address
+                    </label>
+                    <input
+                      id="home-contact-email"
+                      type="email"
+                      required
+                      value={contact.email}
+                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                      placeholder="you@college.edu"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="home-contact-subject" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Subject
+                  </label>
+                  <input
+                    id="home-contact-subject"
+                    type="text"
+                    value={contact.subject}
+                    onChange={(e) => setContact({ ...contact, subject: e.target.value })}
+                    placeholder="Internship inquiry, student project guidance, or partnership"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="home-contact-message" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    id="home-contact-message"
+                    rows={3}
+                    required
+                    value={contact.message}
+                    onChange={(e) => setContact({ ...contact, message: e.target.value })}
+                    placeholder="Tell us how CampusLaunch can help you..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={contactSending}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+                >
+                  <Send className="w-4 h-4" />
+                  {contactSending ? 'Sending...' : 'Send Message'}
+                </button>
               </form>
             )}
-          </Reveal>
+          </div>
         </div>
       </section>
     </div>

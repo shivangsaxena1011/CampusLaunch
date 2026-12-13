@@ -101,7 +101,7 @@ export interface Opportunity {
   applicationType: ApplicationType;
   externalApplicationUrl?: string;
   registrationStart?: string;
-  registrationDeadline: string; // YYYY-MM-DD
+  registrationDeadline?: string; // YYYY-MM-DD (shown only when configured)
   startDate?: string;
   endDate?: string;
   duration?: string;
@@ -131,12 +131,18 @@ export interface Application {
   studentId: string;
   studentName: string;
   studentEmail: string;
+  studentPhone?: string;
   studentCollege: string;
+  studentCourse?: string;
+  studentYearSemester?: string;
+  preferredDomain?: string;
   studentGraduationYear: number;
   studentSkills: string[];
   coverLetter: string;
   resumeReference: string;
   portfolioUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
   applicantConsent: boolean; // Explicit consent checkbox record
   answers?: Record<string, string>;
   status: ApplicationStatus;
@@ -219,8 +225,24 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface StudentProjectInquiry {
+  id: string;
+  studentId?: string;
+  studentName: string;
+  studentEmail: string;
+  collegeName: string;
+  projectDomain: string;
+  projectDescription: string;
+  preferredTechnology: string;
+  academicDeadline: string;
+  budgetNote?: string;
+  status: 'new' | 'reviewing' | 'mentoring' | 'completed' | 'archived';
+  adminNotes?: string;
+  createdAt: string;
+}
+
 /* ------------------------------------------------------------------ */
-/* YOUTH FORGE ecosystem: clients, projects, teams, payments          */
+/* Project workspace & inquiry types                                  */
 /* ------------------------------------------------------------------ */
 
 export const PROJECT_STAGES = [
@@ -396,6 +418,7 @@ export interface AppNotification {
 /** Aggregate workspace payload for client / student-project views. */
 export interface EcosystemData {
   businessInquiries: BusinessInquiry[];
+  studentProjectInquiries: StudentProjectInquiry[];
   clientProjects: ClientProject[];
   milestones: ProjectMilestone[];
   projectMembers: ProjectMember[];
@@ -412,6 +435,7 @@ export interface EcosystemData {
 
 export const EMPTY_ECOSYSTEM: EcosystemData = {
   businessInquiries: [],
+  studentProjectInquiries: [],
   clientProjects: [],
   milestones: [],
   projectMembers: [],

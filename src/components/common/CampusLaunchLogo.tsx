@@ -28,19 +28,19 @@ function Emblem({ p }: { p: string }) {
     <>
       <defs>
         <linearGradient id={`${p}c`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#A78BFA" />
-          <stop offset="35%" stopColor="#8B5CF6" />
-          <stop offset="65%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#22D3EE" />
+          <stop offset="0%" stopColor="#3B82F6" />
+          <stop offset="45%" stopColor="#2563EB" />
+          <stop offset="80%" stopColor="#4F46E5" />
+          <stop offset="100%" stopColor="#0EA5E9" />
         </linearGradient>
         <linearGradient id={`${p}cap`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#8B5CF6" />
-          <stop offset="55%" stopColor="#6D28D9" />
-          <stop offset="100%" stopColor="#2E1065" />
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="55%" stopColor="#1D4ED8" />
+          <stop offset="100%" stopColor="#1E3A8A" />
         </linearGradient>
         <linearGradient id={`${p}band`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#3B1470" />
-          <stop offset="100%" stopColor="#1E0A45" />
+          <stop offset="0%" stopColor="#1E40AF" />
+          <stop offset="100%" stopColor="#172554" />
         </linearGradient>
         <linearGradient id={`${p}rocket`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" />
@@ -170,9 +170,9 @@ export const CampusLaunchLogo: React.FC<CampusLaunchLogoProps> = ({
     >
       <defs>
         <linearGradient id={`${p}word`} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#8B5CF6" />
-          <stop offset="55%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#22D3EE" />
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="55%" stopColor="#4F46E5" />
+          <stop offset="100%" stopColor="#0EA5E9" />
         </linearGradient>
       </defs>
       <g transform={`translate(0 2) scale(${showTagline ? 0.95 : 0.72})`}>
@@ -185,7 +185,7 @@ export const CampusLaunchLogo: React.FC<CampusLaunchLogoProps> = ({
         fontSize="44"
         fontWeight="700"
         letterSpacing="-1"
-        fill={isDark ? '#FFFFFF' : '#0B0714'}
+        fill={isDark ? '#FFFFFF' : '#0F172A'}
         textLength="172"
         lengthAdjust="spacingAndGlyphs"
       >
@@ -211,12 +211,12 @@ export const CampusLaunchLogo: React.FC<CampusLaunchLogoProps> = ({
           fontFamily="'Space Grotesk', system-ui, sans-serif"
           fontSize="12.5"
           fontWeight="500"
-          letterSpacing="2.5"
+          letterSpacing="2.2"
           fill={isDark ? '#94A3B8' : '#64748B'}
           textLength="400"
           lengthAdjust="spacingAndGlyphs"
         >
-          WHERE STUDENT TALENT MEETS REAL-WORLD WORK
+          INTERNSHIPS &amp; PRACTICAL STUDENT PROJECTS
         </text>
       )}
     </svg>

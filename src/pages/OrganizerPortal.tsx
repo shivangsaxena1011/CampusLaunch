@@ -35,6 +35,8 @@ import {
 import { StatusBadge } from '../components/common/StatusBadge';
 import { OpportunityPreviewModal } from '../components/modals/OpportunityPreviewModal';
 import { formatDateIN, safeExternalHref, slugify } from '../utils/storage';
+import { INTERNSHIP_DOMAINS } from '../config/branding';
+import { resolveResumeUrl } from '../lib/repository';
 
 interface OrganizerPortalProps {
   currentUser: UserAccount;
@@ -68,15 +70,17 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
   // Form State for Create/Edit Opportunity
   const [formTitle, setFormTitle] = useState('');
   const [formType, setFormType] = useState<OpportunityType>('internship');
-  const [formCategory, setFormCategory] = useState('Full Stack & Cloud');
+  const [formCategory, setFormCategory] = useState<string>(INTERNSHIP_DOMAINS[0]);
   const [formOrgName, setFormOrgName] = useState('');
   const [formMode, setFormMode] = useState<OpportunityMode>('online');
-  const [formLocation, setFormLocation] = useState('Online / Virtual');
+  const [formLocation, setFormLocation] = useState('Remote / Online');
   const [formAppType, setFormAppType] = useState<ApplicationType>('internal');
   const [formExternalUrl, setFormExternalUrl] = useState('');
   const [formDeadline, setFormDeadline] = useState('');
   const [formCompensationType, setFormCompensationType] = useState<CompensationType>('none');
   const [formCompensationDetails, setFormCompensationDetails] = useState('');
+  const [formOpeningsCount, setFormOpeningsCount] = useState<string>('');
+  const [formIsSample, setFormIsSample] = useState<boolean>(false);
   const [formDuration, setFormDuration] = useState('');
   const [formTeamSize, setFormTeamSize] = useState('');
   const [formDescription, setFormDescription] = useState('');
@@ -87,6 +91,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
   const [formSkills, setFormSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [openingResume, setOpeningResume] = useState(false);
 
   // My Opportunities (created strictly by current user)
   const myOpportunities = opportunities.filter(
@@ -105,23 +110,25 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
     setEditingOppId(null);
     setFormTitle('');
     setFormType('internship');
-    setFormCategory('Full Stack & Cloud');
+    setFormCategory(INTERNSHIP_DOMAINS[0]);
     setFormOrgName('');
     setFormMode('online');
-    setFormLocation('Online / Virtual');
+    setFormLocation('Remote');
     setFormAppType('internal');
     setFormExternalUrl('');
-    setFormDeadline(new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10));
+    setFormDeadline('');
     setFormCompensationType('none');
     setFormCompensationDetails('');
-    setFormDuration('36 Hours');
-    setFormTeamSize('2 - 4 Members');
+    setFormOpeningsCount('');
+    setFormIsSample(false);
+    setFormDuration('8 Weeks');
+    setFormTeamSize('');
     setFormDescription('');
     setFormProblemStatement('');
     setFormMentorship('');
     setFormLearning('');
-    setFormEligibility('Open to all engineering college students.');
-    setFormSkills(['React', 'Node.js', 'PostgreSQL']);
+    setFormEligibility('College students & recent graduates');
+    setFormSkills(['React', 'TypeScript', 'Git']);
     setFormError(null);
     setActiveTab('create');
   };
@@ -136,9 +143,11 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
     setFormLocation(opp.location);
     setFormAppType(opp.applicationType);
     setFormExternalUrl(opp.externalApplicationUrl || '');
-    setFormDeadline(opp.registrationDeadline);
+    setFormDeadline(opp.registrationDeadline || '');
     setFormCompensationType(opp.compensationType);
     setFormCompensationDetails(opp.compensationDetails || '');
+    setFormOpeningsCount(opp.openingsCount ? String(opp.openingsCount) : '');
+    setFormIsSample(Boolean(opp.isSample));
     setFormDuration(opp.duration || '');
     setFormTeamSize(opp.teamSize || '');
     setFormDescription(opp.description);
@@ -175,7 +184,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       organizationName: formOrgName,
       organizerVerified: true,
       verificationLevel: 'community_vetted',
-      isSample: false,
+      isSample: formIsSample,
       category: formCategory,
       skills: formSkills,
       eligibility: formEligibility,
@@ -183,9 +192,10 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       location: formLocation,
       applicationType: formAppType,
       externalApplicationUrl: formExternalUrl,
-      registrationDeadline: formDeadline,
+      registrationDeadline: formDeadline || undefined,
       duration: formDuration,
       teamSize: formTeamSize,
+      openingsCount: formOpeningsCount ? Number(formOpeningsCount) || undefined : undefined,
       compensationType: formCompensationType,
       compensationDetails: formCompensationDetails,
       problemStatement: formProblemStatement,
@@ -226,7 +236,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       organizationName: formOrgName.trim(),
       organizerVerified: true,
       verificationLevel: 'community_vetted',
-      isSample: false,
+      isSample: formIsSample,
       category: formCategory,
       skills: formSkills,
       eligibility: formEligibility.trim(),
@@ -234,9 +244,10 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       location: formLocation.trim(),
       applicationType: formAppType,
       externalApplicationUrl: formAppType === 'external' ? formExternalUrl.trim() : undefined,
-      registrationDeadline: formDeadline,
+      registrationDeadline: formDeadline || undefined,
       duration: formDuration.trim(),
       teamSize: formTeamSize.trim(),
+      openingsCount: formOpeningsCount ? Number(formOpeningsCount) || undefined : undefined,
       compensationType: formCompensationType,
       compensationDetails: formCompensationDetails.trim(),
       problemStatement: formProblemStatement.trim(),
@@ -282,7 +293,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Manage listings, review candidate submissions, and publish verified campus challenges
+              Publish internships, review student applications, and keep listing details transparent
             </p>
           </div>
         </div>
@@ -564,14 +575,18 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
-              <input
-                type="text"
+              <label className="block text-xs font-bold text-slate-700 mb-1">Technical Domain *</label>
+              <select
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
-                placeholder="e.g. AI / Machine Learning, Full Stack"
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
-              />
+                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600"
+              >
+                {INTERNSHIP_DOMAINS.map((domain) => (
+                  <option key={domain} value={domain}>
+                    {domain}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -637,27 +652,83 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Registration Deadline</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Application Deadline (Optional)</label>
               <input
                 type="date"
                 value={formDeadline}
                 onChange={(e) => setFormDeadline(e.target.value)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
-                required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                {formType === 'hackathon' ? 'Prize Pool' : 'Monthly Stipend'}
-              </label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Stipend Status</label>
+              <select
+                value={formCompensationType}
+                onChange={(e) => setFormCompensationType(e.target.value as CompensationType)}
+                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600"
+              >
+                <option value="none">Not specified yet</option>
+                <option value="paid">Confirmed Paid Stipend</option>
+                <option value="unpaid">Unpaid / Academic Learning</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Confirmed Stipend Details</label>
               <input
                 type="text"
                 value={formCompensationDetails}
                 onChange={(e) => setFormCompensationDetails(e.target.value)}
-                placeholder="e.g. ₹40,000 / month or ₹2,00,000 Cash Prizes"
+                placeholder="Leave blank unless stipend is confirmed"
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Number of Openings (Optional)</label>
+              <input
+                type="number"
+                min={1}
+                value={formOpeningsCount}
+                onChange={(e) => setFormOpeningsCount(e.target.value)}
+                placeholder="Only enter when confirmed"
+                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Duration</label>
+              <input
+                type="text"
+                value={formDuration}
+                onChange={(e) => setFormDuration(e.target.value)}
+                placeholder="e.g. 8 Weeks, 3 Months"
+                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Eligibility Criteria</label>
+              <input
+                type="text"
+                value={formEligibility}
+                onChange={(e) => setFormEligibility(e.target.value)}
+                placeholder="e.g. B.Tech / BCA / MCA 2nd-4th Year"
+                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formIsSample}
+                  onChange={(e) => setFormIsSample(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                <span>Mark this listing as a <strong>Sample Preview</strong> (shown clearly as a demo format rather than a confirmed vacancy)</span>
+              </label>
             </div>
           </div>
 
@@ -781,12 +852,14 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       {/* Read Application Modal */}
       {selectedAppReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl p-6 space-y-4">
+          <div className="bg-white rounded-3xl max-w-xl w-full border border-slate-200 shadow-2xl p-6 space-y-4">
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-base font-bold text-slate-900">{selectedAppReview.studentName}</h3>
                 <p className="text-xs text-slate-500">
-                  {selectedAppReview.studentCollege} ({selectedAppReview.studentGraduationYear})
+                  {selectedAppReview.studentCollege}
+                  {selectedAppReview.studentCourse ? ` · ${selectedAppReview.studentCourse}` : ''}
+                  {selectedAppReview.studentYearSemester ? ` · ${selectedAppReview.studentYearSemester}` : ''}
                 </p>
               </div>
               <button
@@ -798,24 +871,65 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
               </button>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+              {selectedAppReview.studentEmail && (
+                <div><span className="font-semibold text-slate-500">Email:</span> <span className="text-slate-800">{selectedAppReview.studentEmail}</span></div>
+              )}
+              {selectedAppReview.studentPhone && (
+                <div><span className="font-semibold text-slate-500">Phone:</span> <span className="text-slate-800">{selectedAppReview.studentPhone}</span></div>
+              )}
+              {selectedAppReview.preferredDomain && (
+                <div><span className="font-semibold text-slate-500">Domain:</span> <span className="text-slate-800">{selectedAppReview.preferredDomain}</span></div>
+              )}
+              {selectedAppReview.studentSkills?.length ? (
+                <div className="sm:col-span-2"><span className="font-semibold text-slate-500">Skills:</span> <span className="text-slate-800">{selectedAppReview.studentSkills.join(', ')}</span></div>
+              ) : null}
+              <div className="sm:col-span-2 flex flex-wrap gap-3 pt-1">
+                {safeExternalHref(selectedAppReview.githubUrl) && (
+                  <a href={safeExternalHref(selectedAppReview.githubUrl)} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
+                    GitHub <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {safeExternalHref(selectedAppReview.linkedinUrl) && (
+                  <a href={safeExternalHref(selectedAppReview.linkedinUrl)} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
+                    LinkedIn <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+            </div>
+
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Cover Note / Statement:</label>
+              <label className="text-xs font-bold text-slate-700 block mb-1">Motivation Statement:</label>
               <div className="p-3.5 bg-slate-50 rounded-xl text-xs text-slate-700 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-line border border-slate-100">
                 {selectedAppReview.coverLetter}
               </div>
             </div>
 
-            {safeExternalHref(selectedAppReview.resumeReference) && (
-              <div className="text-xs">
-                <span className="font-bold text-slate-700 block mb-0.5">Resume Link:</span>
-                <a
-                  href={safeExternalHref(selectedAppReview.resumeReference)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline truncate block"
+            {selectedAppReview.resumeReference && (
+              <div className="text-xs flex items-center justify-between gap-2 bg-blue-50/70 border border-blue-100 p-3 rounded-xl">
+                <span className="font-bold text-slate-700 truncate">
+                  Resume: {selectedAppReview.resumeReference.startsWith('storage://') ? 'Uploaded Secure File' : selectedAppReview.resumeReference}
+                </span>
+                <button
+                  type="button"
+                  disabled={openingResume}
+                  onClick={async () => {
+                    setOpeningResume(true);
+                    try {
+                      const url = await resolveResumeUrl(selectedAppReview.resumeReference);
+                      if (url) {
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                      } else {
+                        notify('Unable to resolve resume file URL.', 'error');
+                      }
+                    } finally {
+                      setOpeningResume(false);
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold shrink-0 hover:bg-blue-700"
                 >
-                  {selectedAppReview.resumeReference}
-                </a>
+                  {openingResume ? 'Opening...' : 'Open Resume'}
+                </button>
               </div>
             )}
 

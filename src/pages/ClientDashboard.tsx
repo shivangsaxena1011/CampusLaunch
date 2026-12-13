@@ -41,7 +41,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ currentUser, e
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A78BFA]">Youth Forge · Client</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A78BFA]">CampusLaunch · Partner</p>
             <h1 className="font-display mt-2 text-3xl font-bold">Your projects, stage by stage</h1>
             <p className="mt-1 text-sm text-slate-400">Signed in as {currentUser.email}. Only your own projects are visible here.</p>
           </div>
@@ -60,8 +60,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ currentUser, e
             <h2 className="font-display mt-4 text-xl font-bold">No projects yet</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
               {myInquiriesCount > 0
-                ? `You have ${myInquiriesCount} inquiry${myInquiriesCount > 1 ? 'ies' : 'y'} with Youth Forge. Once an inquiry is converted into a project, it will be tracked here.`
-                : 'Submit a project inquiry and Youth Forge will convert it into a tracked project after requirement analysis and quotation.'}
+                ? `You have ${myInquiriesCount} inquiry${myInquiriesCount > 1 ? 'ies' : 'y'} registered. Once an inquiry is converted into a project, it will be tracked here.`
+                : 'Submit a project inquiry on the Build Your Project page to begin scoped milestone tracking.'}
             </p>
             <button type="button" onClick={() => navigate('/services#inquiry')} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] px-6 py-3 text-sm font-bold text-white hover:bg-[#7c3aed]">
               Start an inquiry <ArrowRight className="h-4 w-4" />
@@ -198,7 +198,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ currentUser, e
                       </ul>
                     ) : <p className="mt-3 text-[13px] text-slate-500">Invoices are issued as milestones are agreed — payment terms are in your quotation.</p>}
                     <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-                      Payments are confirmed by Youth Forge after receipt and recorded here manually; this dashboard never takes money itself.
+                      Invoices and milestone records are confirmed by project moderators; this portal never charges automatically.
                     </p>
                   </section>
                 </div>

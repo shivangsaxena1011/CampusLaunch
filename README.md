@@ -1,85 +1,105 @@
-# Youth Forge × CampusLaunch
+# CampusLaunch
 
-**Building opportunities. Forging futures.**
-*Where student talent meets real-world work.*
+**Launch Your Career. Build Your Future.**
 
-[Youth Forge](https://github.com/shivangsaxena1011) is the parent company — a digital services practice
-(websites, applications, e-commerce, UI/UX, SaaS and custom software) delivered by mentored student teams.
-**CampusLaunch** is its flagship student platform: verified internships and hackathons, skill-based
-discovery, application tracking, and a structured path onto real client projects with named
-responsibilities, deadlines and mentors.
-
-Live deployment: https://campuslaunch.yuvaforge.workers.dev/
-
-> No fake statistics, testimonials, clients or partnerships are shown anywhere on this platform.
-> Opportunities appear only when published and moderation-approved; unpaid work is labelled unpaid.
+CampusLaunch is a standalone student internship and practical project-opportunity platform built for college students, undergraduates, and freshers. It connects learners with verified internship tracks across 14 technical domains, structured application and resume workflows, and ethical mentorship under **"Build Your Project With CampusLaunch"**.
 
 ---
 
-## Brand architecture
+## Features
 
-| Brand | Role |
-|---|---|
-| **Youth Forge** | Parent: technology services, product delivery, mentorship, client relationships. Tagline: *Building opportunities. Forging futures.* |
-| **CampusLaunch** | Flagship student platform: opportunities, applications, project workspace. Tagline: *Where student talent meets real-world work.* |
+- **14 Technical Internship Domains**: Frontend, Backend, Full Stack, Python, Java, AI/ML, Data Science & Analytics, Cybersecurity, Cloud Computing, UI/UX Design, Mobile App Development, DevOps, Software Testing & QA, and Database Management.
+- **Transparent Internship Listings**: Displays role descriptions, required skills, eligibility, duration, and remote/hybrid/on-site work modes. Stipends, vacancy counts, and deadlines appear only when confirmed, and sample preview listings are visibly badged.
+- **Structured Application Workflow & Private Resume Storage**: Collects academic course/year details, technical skills, GitHub/LinkedIn links, motivation statement, explicit applicant consent, and PDF/DOC/DOCX resume uploads stored privately via Supabase Storage with signed URL access and duplicate-application prevention.
+- **Build Your Project With CampusLaunch**: Dedicated mentorship track for students who need help choosing a topic, scoping architecture, building a working prototype, writing documentation, or deploying a project across 8 technical categories.
+- **Role-Based Dashboards & Security**:
+  - **Students**: Saved internships, application status tracking, profile completion, and data-erasure requests.
+  - **Organizers / Moderators / Admins**: Internship creation and moderation queue, signed-URL applicant resume review, student project inquiry tracking, report handling, and moderation audit logs backed by PostgreSQL Row-Level Security (RLS).
 
-Design system: deep charcoal-violet surfaces (`#080713`, `#120D24`, `#21123B`), electric violet
-(`#8B5CF6`, `#A78BFA`) and cyan (`#22D3EE`) accents, Space Grotesk headings + Inter body text,
-glass panels, and a lazy-loaded React Three Fiber 3D hero (procedural geometry, reduced-motion
-fallback, mounts only when on-screen).
+---
 
-## Quick start
+## Tech Stack
 
-```bash
-npm install
-cp .env.example .env.local   # then fill in your Supabase values
-npm run dev                  # http://localhost:5173
-npm run build                # production build
-npm run lint                 # oxlint
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS 3, Lucide Icons
+- **Backend & Database**: Supabase (PostgreSQL, Row-Level Security, Supabase Auth with Email/Password + Google OAuth, Private Storage Buckets)
+- **Linting, Testing & Hosting**: Oxlint, Node.js Built-in Test Runner (`node --test`), Cloudflare Workers Static Assets (`wrangler.jsonc` SPA routing + `public/_headers` CSP security headers)
+
+---
+
+## Project Structure
+
+```text
+├── public/                     # Static assets, _headers (CSP), robots.txt, sitemap.xml, og-image.svg
+├── src/
+│   ├── components/
+│   │   ├── applications/       # Shared structured InternshipApplicationForm + resume upload
+│   │   ├── common/             # Navbar, Footer, CampusLaunchLogo, OpportunityCard, StatusBadge, ToastContainer
+│   │   └── modals/             # InternalApplicationModal, ExternalRedirectModal, ReportModal, SqlMigrationModal
+│   ├── config/
+│   │   └── branding.ts         # Standalone branding config, 14 internship domains & 8 project categories
+│   ├── lib/
+│   │   ├── supabase.ts         # Public Supabase client + server-verified role resolution
+│   │   └── repository.ts       # Single RLS-enforced data access layer & signed resume URL helpers
+│   ├── pages/                  # Home, DiscoveryPage, OpportunityDetailPage, ApplyPage, BuildProjectPage,
+│   │                           # AboutPage, ContactPage, FaqPage, PolicyPage, AuthPage, Dashboards
+│   ├── types/                  # TypeScript models
+│   └── utils/                  # Validation, date/stipend formatters, safe external href guards
+├── supabase/migrations/        # Versioned Postgres + RLS + Storage SQL migrations
+├── tests/                      # Automated unit and guardrail checks (node --test)
+└── wrangler.jsonc              # Cloudflare Workers SPA asset configuration
 ```
 
-Without Supabase env vars the public site still renders, but sign-in and all submissions are
-disabled with an explicit notice — by design. There is **no LocalStorage authentication fallback**
-and no client-side persistence of user data.
+---
 
-## Database & authentication (Supabase)
+## Local Installation
 
-Apply these migrations **in order** in the Supabase SQL Editor:
+```bash
+git clone https://github.com/shivangsaxena1011/CampusLaunch.git
+cd CampusLaunch
+npm install
+```
 
-1. `supabase/migrations/20261024_production_schema.sql` — original CampusLaunch schema + RLS
-2. `supabase/migrations/20261213_youth_forge_ecosystem.sql` — Youth Forge ecosystem: client/mentor
-   roles, business inquiries, client projects, milestones, tasks, team members, submissions,
-   deliverables, agreements, invoices, payment records, reviews, mentors, experience records,
-   notifications; hardened RLS; server-side sign-up role provisioning; moderation-forcing trigger.
-3. `supabase/migrations/20261214_google_oauth_role_claim.sql` — lets Google OAuth sign-ups claim the student/client/organizer role they picked before redirect (never admin/mentor). For Google sign-in, also enable the Google provider in Supabase Auth (OAuth client from Google Cloud Console; redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
+Start the local development server:
 
-Security model:
+```bash
+npm run dev
+```
 
-- Roles (`student | client | organizer | mentor | admin`) live in `public.user_roles` and are
-  enforced by PostgreSQL Row-Level Security. **User metadata is never trusted for authorization** —
-  sign-ups may only *request* `student`, `client` or `organizer`; the database trigger whitelists
-  the request and downgrades anything else (including `admin`) to `student`.
-- `admin`/`mentor` are granted only by an administrator in SQL. `bootstrap_admin()` is revoked
-  from RPC access.
-- Students see only their own data; organisers only their applicants; clients only their projects;
-  project members/mentors only their project. Administrative actions are audit-logged.
-- The frontend uses only the anon key. **Never expose the service-role key in frontend code.**
-- Payments are **not** processed online: invoices are issued and payment records entered manually
-  by an administrator after off-platform confirmation. The UI never fabricates a payment.
+Run checks locally:
 
-See `docs/AUDIT.md` (what was wrong and what changed) and `docs/IMPLEMENTATION_PLAN.md`
-(incl. the honest list of pending items: Storage buckets, email templates, rate-limit edge
-function, server-side account erasure, mentor picker UI).
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-## Routes
+---
 
-Public: `/`, `/services`, `/hackathons`, `/internships`, `/hackathons/:slug`, `/internships/:slug`,
-`/resources`, `/organizations`, `/about`, `/contact`, `/privacy`, `/terms`, `/login`, `/signup`
+## Environment Variables
 
-Role workspaces: student `/dashboard*` + `/projects` · client `/client` · organizer `/organizer` ·
-mentor `/projects` · admin `/admin`
+Copy `.env.example` to `.env.local` (never commit `.env.local`):
 
-## Tech stack
+```env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-public-anon-or-publishable-key
+VITE_APP_ENV=production
+```
 
-React 19 · TypeScript · Vite · Tailwind CSS · React Three Fiber / Drei / Three.js (lazy hero) ·
-Motion · Supabase (PostgreSQL + Auth + RLS) · Cloudflare deployment · `_redirects` SPA fallback included.
+**Security Note:** Never place the Supabase `service_role` key in frontend source code, `.env.example`, or CI build variables.
+
+---
+
+## Database Setup & Deployment
+
+1. **Supabase Migrations**: Apply the SQL files in `supabase/migrations/` in chronological order via the Supabase SQL Editor or Supabase CLI:
+   - `20261024_production_schema.sql`
+   - `20261213_youth_forge_ecosystem.sql`
+   - `20261214_google_oauth_role_claim.sql`
+   - `20261215_security_hardening.sql`
+   - `20261216_campuslaunch_repositioning.sql`
+2. **Build & Deploy (Cloudflare Workers)**:
+   ```bash
+   npm run build
+   npx wrangler deploy
+   ```
+   `wrangler.jsonc` serves `./dist` with `"not_found_handling": "single-page-application"` and `public/_headers` enforces strict Content-Security-Policy and frame protections.

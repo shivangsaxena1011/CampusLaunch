@@ -33,9 +33,13 @@ import {
   EMPTY_ECOSYSTEM,
   ProjectStage,
   PROJECT_STAGES,
+  StudentProjectInquiry,
+  OpportunityMode,
+  CompensationType,
 } from '../types';
+import { INTERNSHIP_DOMAINS } from '../config/branding';
 import { reviewSubmission } from '../lib/repository';
-import { formatDateIN, safeExternalHref } from '../utils/storage';
+import { formatDateIN, safeExternalHref, slugify } from '../utils/storage';
 
 interface AdminDashboardProps {
   currentUser: UserAccount;
@@ -58,6 +62,8 @@ interface AdminDashboardProps {
   ecosystem?: EcosystemData;
   onUpdateProjectStage?: (projectId: string, stage: ProjectStage) => void;
   onConvertInquiry?: (inquiry: BusinessInquiry) => void;
+  onSaveOpportunity?: (opp: Opportunity) => Promise<void>;
+  onUpdateStudentProjectInquiry?: (id: string, status: StudentProjectInquiry['status'], notes?: string) => Promise<void>;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -81,11 +87,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   ecosystem = EMPTY_ECOSYSTEM,
   onUpdateProjectStage,
   onConvertInquiry,
+  onSaveOpportunity,
+  onUpdateStudentProjectInquiry,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'moderation' | 'audit_logs' | 'organizations' | 'reports' | 'deletions' | 'messages' | 'client_projects'
+    | 'overview'
+    | 'moderation'
+    | 'project_inquiries'
+    | 'audit_logs'
+    | 'organizations'
+    | 'reports'
+    | 'deletions'
+    | 'messages'
+    | 'client_projects'
   >('overview');
   const [reviewFeedback, setReviewFeedback] = useState<Record<string, string>>({});
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newOpp, setNewOpp] = useState({
+    title: '',
+    category: INTERNSHIP_DOMAINS[0] as string,
+    organizationName: 'CampusLaunch Partner Track',
+    mode: 'online' as OpportunityMode,
+    location: 'Remote',
+    duration: '8 Weeks',
+    eligibility: 'College students & freshers',
+    skills: 'React, TypeScript, Git',
+    compensationType: 'none' as CompensationType,
+    compensationDetails: '',
+    openingsCount: '',
+    deadline: '',
+    isSample: false,
+    description: '',
+  });
+  const [creatingOpp, setCreatingOpp] = useState(false);
 
   const handleReview = async (submissionId: string, status: 'approved' | 'changes_requested') => {
     try {
@@ -126,7 +160,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex items-center gap-1.5 p-1 bg-slate-800 rounded-2xl self-stretch md:self-auto overflow-x-auto">
           {[
             { id: 'overview', label: 'Metrics', icon: Sparkles },
-            { id: 'moderation', label: `Moderation (${pendingOpportunities.length})`, icon: Briefcase },
+            { id: 'moderation', label: `Internships (${pendingOpportunities.length} pending)`, icon: Briefcase },
+            { id: 'project_inquiries', label: `Project Requests (${ecosystem.studentProjectInquiries.length})`, icon: Terminal },
             { id: 'audit_logs', label: `Audit Trail (${auditLogs.length})`, icon: FileText },
             { id: 'organizations', label: `Organizations (${organizations.length})`, icon: Building2 },
             { id: 'reports', label: `Reports (${activeReports.length})`, icon: Flag },
@@ -209,12 +244,170 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* TAB 2: OPPORTUNITY MODERATION */}
       {activeTab === 'moderation' && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-slate-900">Opportunity Moderation Queue</h2>
-              <p className="text-xs text-slate-500">Approve or reject organizer submissions and toggle featured status</p>
+              <h2 className="text-xl font-black text-slate-900">Internship Moderation &amp; Publishing</h2>
+              <p className="text-xs text-slate-500">Approve/reject listings or publish a new verified/sample internship</p>
             </div>
+            {onSaveOpportunity && (
+              <button
+                type="button"
+                onClick={() => setShowCreateForm((v) => !v)}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
+              >
+                {showCreateForm ? 'Close Form' : '+ Publish Internship'}
+              </button>
+            )}
           </div>
+
+          {showCreateForm && onSaveOpportunity && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (newOpp.title.trim().length < 5 || newOpp.description.trim().length < 20) {
+                  notify('Enter a title (5+ chars) and description (20+ chars).', 'error');
+                  return;
+                }
+                setCreatingOpp(true);
+                try {
+                  await onSaveOpportunity({
+                    id: `opp-${Date.now()}`,
+                    slug: slugify(newOpp.title),
+                    title: newOpp.title.trim(),
+                    type: 'internship',
+                    description: newOpp.description.trim(),
+                    organizationId: 'org-campuslaunch',
+                    organizationName: newOpp.organizationName.trim() || 'CampusLaunch',
+                    organizerVerified: !newOpp.isSample,
+                    verificationLevel: newOpp.isSample ? 'unverified' : 'community_vetted',
+                    isSample: newOpp.isSample,
+                    category: newOpp.category,
+                    skills: newOpp.skills.split(',').map((s) => s.trim()).filter(Boolean),
+                    eligibility: newOpp.eligibility.trim(),
+                    mode: newOpp.mode,
+                    location: newOpp.location.trim(),
+                    applicationType: 'internal',
+                    registrationDeadline: newOpp.deadline || undefined,
+                    duration: newOpp.duration.trim(),
+                    openingsCount: newOpp.openingsCount ? Number(newOpp.openingsCount) || undefined : undefined,
+                    compensationType: newOpp.compensationType,
+                    compensationDetails: newOpp.compensationDetails.trim() || undefined,
+                    publicationStatus: 'published',
+                    approvalStatus: 'approved',
+                    featuredStatus: false,
+                    createdBy: currentUser.id,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                  });
+                  setShowCreateForm(false);
+                  setNewOpp((p) => ({ ...p, title: '', description: '' }));
+                } finally {
+                  setCreatingOpp(false);
+                }
+              }}
+              className="bg-white rounded-2xl border border-blue-200 p-5 shadow-xs space-y-4 text-xs"
+            >
+              <h3 className="text-sm font-bold text-slate-900">Create Internship Listing</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  required
+                  placeholder="Internship Title *"
+                  value={newOpp.title}
+                  onChange={(e) => setNewOpp({ ...newOpp, title: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <select
+                  value={newOpp.category}
+                  onChange={(e) => setNewOpp({ ...newOpp, category: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200 bg-white"
+                >
+                  {INTERNSHIP_DOMAINS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <input
+                  required
+                  placeholder="Organization Name *"
+                  value={newOpp.organizationName}
+                  onChange={(e) => setNewOpp({ ...newOpp, organizationName: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <select
+                  value={newOpp.mode}
+                  onChange={(e) => setNewOpp({ ...newOpp, mode: e.target.value as OpportunityMode })}
+                  className="p-2.5 rounded-xl border border-slate-200 bg-white"
+                >
+                  <option value="online">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="offline">On-site</option>
+                </select>
+                <input
+                  placeholder="Duration (e.g. 8 Weeks)"
+                  value={newOpp.duration}
+                  onChange={(e) => setNewOpp({ ...newOpp, duration: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <input
+                  placeholder="Skills (comma-separated)"
+                  value={newOpp.skills}
+                  onChange={(e) => setNewOpp({ ...newOpp, skills: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <select
+                  value={newOpp.compensationType}
+                  onChange={(e) => setNewOpp({ ...newOpp, compensationType: e.target.value as CompensationType })}
+                  className="p-2.5 rounded-xl border border-slate-200 bg-white"
+                >
+                  <option value="none">Stipend Not Specified</option>
+                  <option value="paid">Confirmed Paid Stipend</option>
+                  <option value="unpaid">Unpaid / Learning</option>
+                </select>
+                <input
+                  placeholder="Confirmed Stipend Details (optional)"
+                  value={newOpp.compensationDetails}
+                  onChange={(e) => setNewOpp({ ...newOpp, compensationDetails: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  placeholder="Confirmed Openings (optional)"
+                  value={newOpp.openingsCount}
+                  onChange={(e) => setNewOpp({ ...newOpp, openingsCount: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <input
+                  type="date"
+                  value={newOpp.deadline}
+                  onChange={(e) => setNewOpp({ ...newOpp, deadline: e.target.value })}
+                  className="p-2.5 rounded-xl border border-slate-200"
+                />
+                <label className="sm:col-span-2 inline-flex items-center gap-2 text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={newOpp.isSample}
+                    onChange={(e) => setNewOpp({ ...newOpp, isSample: e.target.checked })}
+                  />
+                  <span>Mark as Sample Preview (never shown as real open seat)</span>
+                </label>
+              </div>
+              <textarea
+                required
+                rows={3}
+                placeholder="Role overview, learning outcomes, and eligibility..."
+                value={newOpp.description}
+                onChange={(e) => setNewOpp({ ...newOpp, description: e.target.value })}
+                className="w-full p-2.5 rounded-xl border border-slate-200"
+              />
+              <button
+                type="submit"
+                disabled={creatingOpp}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold"
+              >
+                {creatingOpp ? 'Publishing...' : 'Save & Publish Listing'}
+              </button>
+            </form>
+          )}
 
           <div className="space-y-3">
             {opportunities.map((opp) => (
@@ -574,6 +767,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* STUDENT PROJECT INQUIRIES TAB */}
+      {activeTab === 'project_inquiries' && (
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-xl font-black text-slate-900">Student Project Guidance Requests</h2>
+            <p className="text-xs text-slate-500">
+              Submissions from &ldquo;Build Your Project With CampusLaunch&rdquo; ({ecosystem.studentProjectInquiries.length})
+            </p>
+          </div>
+
+          {ecosystem.studentProjectInquiries.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+              No student project inquiries recorded yet.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {ecosystem.studentProjectInquiries.map((inq) => (
+                <div key={inq.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-2.5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
+                        {inq.projectDomain}
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-900 mt-1">
+                        {inq.studentName} <span className="font-normal text-slate-500">· {inq.collegeName}</span>
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        {inq.studentEmail}
+                        {inq.preferredTechnology ? ` · Tech: ${inq.preferredTechnology}` : ''}
+                        {inq.academicDeadline ? ` · Deadline: ${inq.academicDeadline}` : ''}
+                        {inq.budgetNote ? ` · Budget: ${inq.budgetNote}` : ''}
+                      </p>
+                    </div>
+                    {onUpdateStudentProjectInquiry ? (
+                      <select
+                        value={inq.status}
+                        onChange={(e) =>
+                          onUpdateStudentProjectInquiry(inq.id, e.target.value as StudentProjectInquiry['status'])
+                        }
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
+                      >
+                        <option value="new">New</option>
+                        <option value="reviewing">Reviewing</option>
+                        <option value="mentoring">Mentoring</option>
+                        <option value="completed">Completed</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    ) : (
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
+                        {inq.status}
+                      </span>
+                    )}
+                  </div>
+                  <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 whitespace-pre-line">
+                    {inq.projectDescription}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

@@ -104,7 +104,7 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
         <div className="text-center space-y-1">
           <h2 className="text-xl font-black text-slate-900">Connect With Our Campus Partnerships Team</h2>
           <p className="text-xs text-slate-500">
-            Fill out this brief form and the Youth Forge team will reply to your email.
+            Fill out this brief form and the CampusLaunch team will reply to your email.
           </p>
         </div>
 

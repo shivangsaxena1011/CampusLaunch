@@ -8,11 +8,10 @@ export interface NavLink {
 }
 
 export interface BrandingConfig {
-  parent: string;
-  parentTagline: string;
   name: string;
   tagline: string;
   heroHeadline: string;
+  heroSubtext: string;
   description: string;
   mission: string;
   repoUrl: string;
@@ -20,94 +19,111 @@ export interface BrandingConfig {
   navigation: {
     primary: NavLink[];
     footerStudents: NavLink[];
-    footerBusiness: NavLink[];
+    footerOrganizers: NavLink[];
     footerLegal: NavLink[];
   };
 }
 
 /**
- * Verified facts only. Company address, phone numbers, personal emails,
- * social profiles and compliance certifications are intentionally absent:
- * they must not be published until the business confirms them.
- * Quoting invented contact details is worse than omitting them.
+ * Independent public-facing CampusLaunch configuration.
+ * Contains only verified platform facts — no invented offices, phone numbers,
+ * compliance seals, or external parent-brand links.
  */
 export const SITE_CONFIG: BrandingConfig = {
-  parent: 'YOUTH FORGE',
-  parentTagline: 'Building opportunities. Forging futures.',
   name: 'CampusLaunch',
-  tagline: 'Where student talent meets real-world work.',
-  heroHeadline: 'Where student talent meets real-world work.',
+  tagline: 'Launch Your Career. Build Your Future.',
+  heroHeadline: 'Launch Your Career. Build Your Future.',
+  heroSubtext:
+    'Discover meaningful internship opportunities, develop practical skills, and turn your ideas into real-world projects with CampusLaunch.',
   description:
-    'CampusLaunch is Youth Forge\u2019s student opportunity and project platform connecting students with verified internships and real client projects delivered with mentorship.',
+    'CampusLaunch is a dedicated student internship and project-opportunity platform connecting college students and freshers with verified internships and mentored real-world project guidance.',
   mission:
-    'Youth Forge builds digital products for businesses while giving students structured, mentored experience on real projects. CampusLaunch is the platform where that talent meets opportunity.',
-  repoUrl: 'https://github.com/shivangsaxena1011/CampusLaunch',
+    'CampusLaunch helps college students, freshers, and undergraduate builders bridge the gap between academic study and industry readiness through transparent internships and mentored project development.',
+  repoUrl: SITE_URL_REPO,
   siteUrl: 'https://campuslaunch.yuvaforge.workers.dev/',
   navigation: {
     primary: [
-      { label: 'Opportunities', path: '/internships' },
-      { label: 'Services', path: '/services' },
-      { label: 'For Colleges', path: '/organizations' },
-      { label: 'Resources', path: '/resources' },
+      { label: 'Home', path: '/' },
+      { label: 'Explore Internships', path: '/internships' },
+      { label: 'Build Your Project', path: '/build-project' },
       { label: 'About', path: '/about' },
+      { label: 'FAQ', path: '/faq' },
+      { label: 'Contact', path: '/contact' },
     ],
     footerStudents: [
-      { label: 'Browse Internships', path: '/internships' },
+      { label: 'Explore Internships', path: '/internships' },
+      { label: 'Apply for Internship', path: '/apply' },
+      { label: 'Build Your Project', path: '/build-project' },
       { label: 'Student Dashboard', path: '/dashboard' },
-      { label: 'My Project Workspace', path: '/projects' },
       { label: 'Career Resources', path: '/resources' },
     ],
-    footerBusiness: [
-      { label: 'Digital Services', path: '/services' },
-      { label: 'Start a Project Inquiry', path: '/services#inquiry' },
-      { label: 'Client Dashboard', path: '/client' },
-      { label: 'Partner With Us', path: '/organizations' },
-      { label: 'Post an Opportunity', path: '/organizer' },
+    footerOrganizers: [
+      { label: 'Post an Internship', path: '/organizer' },
+      { label: 'Partner Colleges', path: '/organizations' },
+      { label: 'Project Workspace', path: '/projects' },
+      { label: 'FAQ', path: '/faq' },
     ],
     footerLegal: [
-      { label: 'Privacy Policy', path: '/privacy' },
-      { label: 'Terms of Service', path: '/terms' },
+      { label: 'About CampusLaunch', path: '/about' },
       { label: 'Contact & Support', path: '/contact' },
-      { label: 'Source Code', path: SITE_URL_REPO },
+      { label: 'Privacy Policy', path: '/privacy' },
+      { label: 'Terms & Conditions', path: '/terms' },
     ],
   },
 };
 
-export const SERVICES = [
-  'Website Development',
+export const INTERNSHIP_DOMAINS = [
   'Frontend Development',
   'Backend Development',
-  'Full-Stack Applications',
-  'E-commerce',
+  'Full Stack Development',
+  'Python Development',
+  'Java Development',
+  'Artificial Intelligence & Machine Learning',
+  'Data Science & Analytics',
+  'Cybersecurity',
+  'Cloud Computing',
   'UI/UX Design',
-  'SaaS Development',
-  'Custom Software',
-  'Website Redesign',
-  'Maintenance & Support',
+  'Mobile App Development',
+  'DevOps',
+  'Software Testing & QA',
+  'Database Management',
 ] as const;
+
+export const PROJECT_DOMAINS = [
+  'Web Development Projects',
+  'AI/ML Projects',
+  'Python Projects',
+  'Cybersecurity Projects',
+  'Full Stack Applications',
+  'Data Analytics Projects',
+  'Final-Year Projects',
+  'Custom Technical Projects',
+] as const;
+
+export const SERVICES = PROJECT_DOMAINS;
 
 export const PROJECT_LIFECYCLE = [
   'Inquiry',
   'Requirement Analysis',
-  'Quotation',
-  'Agreement',
+  'Scope & Architecture',
+  'Mentorship Plan',
   'Team Assignment',
   'Development',
-  'Review',
+  'Code Review',
   'Testing',
   'Deployment',
-  'Handover',
+  'Documentation & Handover',
 ] as const;
 
 export const TECH_STACK = [
   'React',
   'TypeScript',
-  'Vite',
-  'Tailwind CSS',
-  'Spring Boot',
+  'Python',
+  'Java',
   'Node.js',
   'PostgreSQL',
-  'Supabase',
-  'Cloudflare',
+  'Cloud & Docker',
+  'Tailwind CSS',
   'Git & GitHub',
+  'Automated QA',
 ] as const;

@@ -8,7 +8,6 @@ import {
   DataDeletionRequest,
   Deliverable,
   EcosystemData,
-  EMPTY_ECOSYSTEM,
   ExperienceRecord,
   Invoice,
   MentorProfile,
@@ -22,6 +21,7 @@ import {
   ProjectTask,
   ReportedListing,
   SavedOpportunity,
+  StudentProjectInquiry,
   StudentSubmission,
   UserProfile,
 } from '../types';
@@ -89,7 +89,7 @@ export function mapOpportunity(r: Row): Opportunity {
     applicationType: r.application_type,
     externalApplicationUrl: r.external_application_url || undefined,
     registrationStart: r.registration_start || undefined,
-    registrationDeadline: r.registration_deadline,
+    registrationDeadline: r.registration_deadline || undefined,
     startDate: r.start_date || undefined,
     endDate: r.end_date || undefined,
     duration: r.duration || undefined,
@@ -130,7 +130,7 @@ export function opportunityToRow(o: Opportunity, userId: string): Row {
     application_type: o.applicationType,
     external_application_url: o.applicationType === 'external' ? o.externalApplicationUrl || null : null,
     source_url: o.sourceUrl || null,
-    registration_deadline: o.registrationDeadline,
+    registration_deadline: o.registrationDeadline || null,
     registration_start: o.registrationStart || null,
     start_date: o.startDate || null,
     end_date: o.endDate || null,
@@ -209,20 +209,35 @@ export function profileToRow(p: UserProfile): Row {
 }
 
 function mapApplication(r: Row, profile?: Row): Application {
+  const ans: Record<string, string> =
+    r.answers && typeof r.answers === 'object' ? (r.answers as Record<string, string>) : {};
+  const skillsFromAnswers = ans.skills
+    ? ans.skills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
   return {
     id: r.id,
     opportunityId: r.opportunity_id,
     studentId: r.student_id,
-    studentName: profile?.full_name || 'Student',
-    studentEmail: profile?.email || '',
-    studentCollege: profile?.college || '',
+    studentName: ans.fullName || profile?.full_name || 'Student',
+    studentEmail: ans.email || profile?.email || '',
+    studentPhone: ans.phone || undefined,
+    studentCollege: ans.college || profile?.college || '',
+    studentCourse: ans.course || profile?.degree || undefined,
+    studentYearSemester: ans.yearSemester || undefined,
     studentGraduationYear: profile?.graduation_year || 2026,
-    studentSkills: profile?.skills || [],
+    preferredDomain: ans.preferredDomain || undefined,
+    studentSkills: skillsFromAnswers.length ? skillsFromAnswers : profile?.skills || [],
+    githubUrl: ans.githubUrl || profile?.github_url || undefined,
+    linkedinUrl: ans.linkedinUrl || profile?.linkedin_url || undefined,
     coverLetter: r.cover_letter,
     resumeReference: r.resume_reference || '',
-    portfolioUrl: r.portfolio_url || undefined,
+    portfolioUrl: r.portfolio_url || ans.githubUrl || ans.linkedinUrl || undefined,
     applicantConsent: Boolean(r.applicant_consent),
-    answers: r.answers || undefined,
+    answers: ans,
     status: r.status,
     submittedAt: r.submitted_at,
     updatedAt: r.updated_at,
@@ -341,9 +356,10 @@ export async function fetchCoreData(userId: string | null): Promise<CoreData> {
 
 export async function fetchEcosystemData(): Promise<EcosystemData> {
   const db = requireDb();
-  const [inq, proj, miles, members, tasks, subs, dels, agrees, invs, pays, mentors, exps, notifs] =
+  const [inq, studentInq, proj, miles, members, tasks, subs, dels, agrees, invs, pays, mentors, exps, notifs] =
     await Promise.all([
       safe(db.from('business_inquiries').select('*').order('created_at', { ascending: false })),
+      safe(db.from('student_project_inquiries').select('*').order('created_at', { ascending: false })),
       safe(db.from('client_projects').select('*').order('created_at', { ascending: false })),
       safe(db.from('project_milestones').select('*').order('sort_order')),
       safe(db.from('project_members').select('*')),
@@ -378,8 +394,27 @@ export async function fetchEcosystemData(): Promise<EcosystemData> {
     names = new Map(((profs as Row[]) || []).map((p) => [p.id, p.full_name]));
   }
 
+  const rawBusinessInqs = ((inq as Row[]) || []).map(mapBusinessInquiry);
+  const directStudentInqs = ((studentInq as Row[]) || []).map(mapStudentProjectInquiry);
+  const fallbackStudentInqs: StudentProjectInquiry[] = rawBusinessInqs
+    .filter((b) => b.category.startsWith('Student Project:'))
+    .map((b) => ({
+      id: b.id,
+      studentName: b.clientName,
+      studentEmail: b.email,
+      collegeName: b.businessName,
+      projectDomain: b.category.replace('Student Project:', '').trim(),
+      projectDescription: b.description,
+      preferredTechnology: (b.technologies || []).join(', '),
+      academicDeadline: b.timeline || '',
+      budgetNote: b.budgetRange || '',
+      status: b.status === 'converted' ? 'mentoring' : 'new',
+      createdAt: b.createdAt,
+    }));
+
   return {
-    businessInquiries: ((inq as Row[]) || []).map(mapBusinessInquiry),
+    businessInquiries: rawBusinessInqs.filter((b) => !b.category.startsWith('Student Project:')),
+    studentProjectInquiries: directStudentInqs.length ? directStudentInqs : fallbackStudentInqs,
     clientProjects: projects.map((p) => ({ ...p, mentorName: p.mentorId ? names.get(p.mentorId) : undefined })),
     milestones: ((miles as Row[]) || []).map((r): ProjectMilestone => ({
       id: r.id,
@@ -586,6 +621,7 @@ export async function submitApplication(data: {
   coverLetter: string;
   resumeReference: string;
   portfolioUrl?: string;
+  answers?: Record<string, string>;
   consent: boolean;
 }): Promise<Row> {
   const db = requireDb();
@@ -598,12 +634,57 @@ export async function submitApplication(data: {
         cover_letter: data.coverLetter,
         resume_reference: data.resumeReference,
         portfolio_url: data.portfolioUrl || '',
+        answers: data.answers || {},
         applicant_consent: data.consent,
       })
       .select('*')
       .single(),
     'Submit application'
   );
+}
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const ALLOWED_RESUME_EXTS = ['pdf', 'doc', 'docx'];
+
+export async function uploadResumeFile(userId: string, file: File): Promise<string> {
+  const db = requireDb();
+  if (file.size > MAX_RESUME_BYTES) {
+    throw new Error('Resume file size must be 5 MB or smaller.');
+  }
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!ALLOWED_RESUME_EXTS.includes(ext)) {
+    throw new Error('Only PDF, DOC, or DOCX resume files are accepted.');
+  }
+  const safeBase = file.name
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .slice(0, 48) || 'resume';
+  const path = `${userId}/${Date.now()}-${safeBase}.${ext}`;
+
+  const { error } = await db.storage.from('resumes').upload(path, file, {
+    upsert: false,
+    contentType: file.type || undefined,
+  });
+  if (error) {
+    throw new Error(
+      error.message.includes('Bucket not found')
+        ? 'Resume file storage bucket is not provisioned yet. Please paste a secure Google Drive, Dropbox, or portfolio resume link below.'
+        : `Resume upload failed: ${error.message}`
+    );
+  }
+  return `storage://resumes/${path}`;
+}
+
+export async function resolveResumeUrl(ref: string): Promise<string | undefined> {
+  if (!ref) return undefined;
+  if (!ref.startsWith('storage://resumes/')) {
+    return /^https?:\/\//i.test(ref) ? ref : undefined;
+  }
+  if (!supabase) return undefined;
+  const objectPath = ref.slice('storage://resumes/'.length);
+  const { data, error } = await supabase.storage.from('resumes').createSignedUrl(objectPath, 300);
+  if (error || !data?.signedUrl) return undefined;
+  return data.signedUrl;
 }
 
 export async function patchApplicationStatus(id: string, status: string) {
@@ -707,6 +788,106 @@ export async function insertBusinessInquiry(data: Omit<BusinessInquiry, 'id' | '
       .single(),
     'Submit project inquiry'
   );
+}
+
+export function mapStudentProjectInquiry(r: Row): StudentProjectInquiry {
+  return {
+    id: r.id,
+    studentId: r.student_id || undefined,
+    studentName: r.student_name,
+    studentEmail: r.student_email,
+    collegeName: r.college_name,
+    projectDomain: r.project_domain,
+    projectDescription: r.project_description,
+    preferredTechnology: r.preferred_technology || '',
+    academicDeadline: r.academic_deadline || '',
+    budgetNote: r.budget_note || undefined,
+    status: r.status || 'new',
+    adminNotes: r.admin_notes || undefined,
+    createdAt: r.created_at,
+  };
+}
+
+export async function insertStudentProjectInquiry(data: {
+  studentId?: string | null;
+  studentName: string;
+  studentEmail: string;
+  collegeName: string;
+  projectDomain: string;
+  projectDescription: string;
+  preferredTechnology?: string;
+  academicDeadline?: string;
+  budgetNote?: string;
+}): Promise<StudentProjectInquiry> {
+  const db = requireDb();
+  const payload = {
+    student_id: data.studentId || null,
+    student_name: data.studentName,
+    student_email: data.studentEmail,
+    college_name: data.collegeName,
+    project_domain: data.projectDomain,
+    project_description: data.projectDescription,
+    preferred_technology: data.preferredTechnology || '',
+    academic_deadline: data.academicDeadline || '',
+    budget_note: data.budgetNote || '',
+  };
+
+  const { data: inserted, error } = await db
+    .from('student_project_inquiries')
+    .insert(payload)
+    .select('*')
+    .single();
+
+  if (!error && inserted) {
+    return mapStudentProjectInquiry(inserted as unknown as Row);
+  }
+
+  // Fallback to existing business_inquiries table if migration 20261216 has not been applied yet
+  const techList = (data.preferredTechnology || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const { error: fbErr } = await db.from('business_inquiries').insert({
+    client_name: data.studentName,
+    business_name: data.collegeName,
+    email: data.studentEmail,
+    phone: '',
+    category: `Student Project: ${data.projectDomain}`,
+    description: data.projectDescription,
+    budget_range: data.budgetNote || '',
+    timeline: data.academicDeadline || '',
+    reference_url: '',
+    technologies: techList,
+  });
+  if (fbErr) throw new Error(error?.message || fbErr.message);
+
+  return {
+    id: `inq-${Date.now()}`,
+    studentId: data.studentId || undefined,
+    studentName: data.studentName,
+    studentEmail: data.studentEmail,
+    collegeName: data.collegeName,
+    projectDomain: data.projectDomain,
+    projectDescription: data.projectDescription,
+    preferredTechnology: data.preferredTechnology || '',
+    academicDeadline: data.academicDeadline || '',
+    budgetNote: data.budgetNote || undefined,
+    status: 'new',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export async function updateStudentProjectInquiryStatus(
+  id: string,
+  status: StudentProjectInquiry['status'],
+  adminNotes?: string
+) {
+  const db = requireDb();
+  const { error } = await db
+    .from('student_project_inquiries')
+    .update({ status, admin_notes: adminNotes || '', updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) throw new Error(error.message);
 }
 
 export async function requestDataDeletion(userId: string, email: string, reason: string) {

@@ -207,13 +207,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
   };
 
   const inputCls =
-    'w-full rounded-xl border border-white/12 bg-white/[0.04] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#22D3EE]';
-  const labelCls = 'mb-1 block text-[12px] font-bold text-slate-300';
+    'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20';
+  const labelCls = 'mb-1 block text-[12px] font-bold text-slate-700';
 
   const roleOptions: { id: RequestableRole; label: string; sub: string; icon: React.ElementType }[] = [
-    { id: 'student', label: 'Student', sub: 'Apply & build', icon: GraduationCap },
-    { id: 'client', label: 'Client', sub: 'Start a project', icon: Briefcase },
-    { id: 'organizer', label: 'Organizer', sub: 'Post listings', icon: Building2 },
+    { id: 'student', label: 'Student', sub: 'Internships & projects', icon: GraduationCap },
+    { id: 'client', label: 'Partner', sub: 'Project collaboration', icon: Briefcase },
+    { id: 'organizer', label: 'Organizer', sub: 'Post internships', icon: Building2 },
   ];
 
   return (
@@ -224,7 +224,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
           {recoveryMode ? 'Set a new password' : isLogin ? `Sign in to ${SITE_CONFIG.name}` : 'Create your account'}
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          {SITE_CONFIG.parent} · {SITE_CONFIG.tagline}
+          {SITE_CONFIG.name} · {SITE_CONFIG.tagline}
         </p>
       </div>
 
@@ -234,8 +234,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
           <h2 className="text-sm font-bold text-amber-900">Authentication backend not connected</h2>
           <p className="text-xs leading-relaxed text-amber-800">
             This deployment has no Supabase URL/key configured, so accounts cannot be created or verified
-            here. We deliberately do not fall back to browser-local accounts — that would fake security.
-            Set <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+            here. Set <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
             <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>, apply{' '}
             <code className="font-mono">supabase/migrations/</code>, and redeploy.
           </p>
@@ -244,56 +243,56 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
           </button>
         </div>
       ) : (
-        <div className="rounded-3xl bg-[#120D24] p-6 shadow-2xl shadow-[#8B5CF6]/10 sm:p-8">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 shadow-xl shadow-blue-950/5 sm:p-8">
           {recoveryMode ? (
             <form onSubmit={handleSetNewPassword} className="space-y-4">
               <div>
                 <label htmlFor="new-pw" className={labelCls}>New password (8+ characters)</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input id="new-pw" type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputCls} placeholder="New password" />
                 </div>
               </div>
-              <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7c3aed] py-3 text-sm font-bold text-white transition hover:brightness-110">
+              <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-bold text-white transition hover:brightness-110">
                 Update password
               </button>
             </form>
           ) : showForgotPassword ? (
             forgotSubmitted ? (
               <div className="space-y-3 py-4 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
-                <p className="text-sm font-bold text-white">Reset email dispatched</p>
-                <p className="text-xs text-slate-400">Check your inbox and follow the link to choose a new password.</p>
-                <button type="button" onClick={() => { setShowForgotPassword(false); setIsLogin(true); }} className="rounded-xl bg-white/8 px-4 py-2 text-xs font-bold text-white hover:bg-white/15">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
+                <p className="text-sm font-bold text-slate-900">Reset email dispatched</p>
+                <p className="text-xs text-slate-600">Check your inbox and follow the link to choose a new password.</p>
+                <button type="button" onClick={() => { setShowForgotPassword(false); setIsLogin(true); }} className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200">
                   Return to sign in
                 </button>
               </div>
             ) : (
               <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
-                <p className="text-xs leading-relaxed text-slate-400">Enter your registered email and we&apos;ll send a secure recovery link.</p>
+                <p className="text-xs leading-relaxed text-slate-600">Enter your registered email and we&apos;ll send a secure recovery link.</p>
                 <div>
                   <label htmlFor="forgot-email" className={labelCls}>Registered email</label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                    <input id="forgot-email" type="email" required value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} className={inputCls} placeholder="you@example.com" />
+                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input id="forgot-email" type="email" required value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} className={inputCls} placeholder="you@college.edu" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <button type="button" onClick={() => setShowForgotPassword(false)} className="text-xs text-slate-400 hover:text-white">Back to sign in</button>
-                  <button type="submit" className="rounded-xl bg-[#8B5CF6] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#7c3aed]">Send reset link</button>
+                  <button type="button" onClick={() => setShowForgotPassword(false)} className="text-xs text-slate-500 hover:text-slate-900">Back to sign in</button>
+                  <button type="submit" className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Send reset link</button>
                 </div>
               </form>
             )
           ) : (
             <>
-              <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1 text-xs font-bold">
-                <button type="button" onClick={() => setIsLogin(true)} className={`rounded-lg py-2 transition ${isLogin ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'}`} aria-pressed={isLogin}>Sign in</button>
-                <button type="button" onClick={() => setIsLogin(false)} className={`rounded-lg py-2 transition ${!isLogin ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'}`} aria-pressed={!isLogin}>Register</button>
+              <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" onClick={() => setIsLogin(true)} className={`rounded-lg py-2 transition ${isLogin ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`} aria-pressed={isLogin}>Sign in</button>
+                <button type="button" onClick={() => setIsLogin(false)} className={`rounded-lg py-2 transition ${!isLogin ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`} aria-pressed={!isLogin}>Register</button>
               </div>
               <button
                 type="button"
                 onClick={() => void handleGoogleSignIn()}
-                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-100 active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50 active:scale-[0.99]"
               >
                 <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
                   <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
@@ -303,8 +302,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                 </svg>
                 Continue with Google
               </button>
-              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500" aria-hidden="true">
-                <span className="h-px flex-1 bg-white/10" /> or with email <span className="h-px flex-1 bg-white/10" />
+              <div className="my-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-400" aria-hidden="true">
+                <span className="h-px flex-1 bg-slate-200" /> or with email <span className="h-px flex-1 bg-slate-200" />
               </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {!isLogin && (
@@ -312,7 +311,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                     <div>
                       <label htmlFor="auth-name" className={labelCls}>Full name</label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="e.g. Aditi Rao" required={!isLogin} autoComplete="name" />
                       </div>
                     </div>
@@ -328,23 +327,23 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                               type="button"
                               onClick={() => setRole(o.id)}
                               aria-pressed={active}
-                              className={`rounded-xl border p-2.5 text-left transition ${active ? 'border-[#22D3EE] bg-[#22D3EE]/10 text-white' : 'border-white/12 text-slate-300 hover:border-white/30'}`}
+                              className={`rounded-xl border p-2.5 text-left transition ${active ? 'border-blue-600 bg-blue-50 text-blue-900' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
                             >
-                              <Icon className={`h-4 w-4 ${active ? 'text-[#22D3EE]' : 'text-slate-400'}`} />
+                              <Icon className={`h-4 w-4 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
                               <span className="mt-1 block text-[11px] font-bold">{o.label}</span>
                               <span className="block text-[9px] text-slate-500">{o.sub}</span>
                             </button>
                           );
                         })}
                       </div>
-                      <p className="mt-1.5 text-[10px] text-slate-500">Mentor and administrator accounts are assigned by Youth Forge staff, never at sign-up.</p>
+                      <p className="mt-1.5 text-[10px] text-slate-500">Mentor and administrator accounts are assigned by CampusLaunch moderators only.</p>
                     </fieldset>
                   </>
                 )}
                 <div>
                   <label htmlFor="auth-email" className={labelCls}>Email address</label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@college.edu" required autoComplete="email" />
                   </div>
                 </div>
@@ -352,13 +351,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                   <div className="flex items-center justify-between">
                     <label htmlFor="auth-password" className={labelCls}>Password</label>
                     {isLogin && (
-                      <button type="button" onClick={() => setShowForgotPassword(true)} className="text-[11px] font-semibold text-[#22D3EE] hover:underline">
+                      <button type="button" onClick={() => setShowForgotPassword(true)} className="text-[11px] font-semibold text-blue-600 hover:underline">
                         Forgot password?
                       </button>
                     )}
                   </div>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
@@ -369,7 +368,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                       required
                       autoComplete={isLogin ? 'current-password' : 'new-password'}
                     />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" aria-label={showPassword ? 'Hide password' : 'Show password'}>
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
@@ -378,20 +377,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, navigate, onAut
                   <div>
                     <label htmlFor="auth-confirm" className={labelCls}>Confirm password</label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                      <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                       <input id="auth-confirm" type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} placeholder="Repeat password" required={!isLogin} autoComplete="new-password" />
                     </div>
                   </div>
                 )}
-                <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7c3aed] py-3 text-sm font-bold text-white shadow-[0_8px_30px_rgba(139,92,246,0.35)] transition hover:brightness-110 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:brightness-105 disabled:opacity-50">
                   <span>{isSubmitting ? 'Authenticating…' : isLogin ? 'Sign in' : 'Create account'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             </>
           )}
-          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-white/8 pt-4 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             <span>Passwords handled by Supabase Auth · roles enforced in the database</span>
           </div>
         </div>

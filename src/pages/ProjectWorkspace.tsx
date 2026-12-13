@@ -106,7 +106,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
     <div className="bg-[#080713] text-[#F8FAFC]">
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A78BFA]">Youth Forge · Workspace</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A78BFA]">CampusLaunch · Workspace</p>
           <h1 className="font-display mt-2 text-3xl font-bold">Project workspace</h1>
           <p className="mt-1 text-sm text-slate-400">
             {currentRole === 'mentor'
@@ -176,8 +176,8 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
             <FolderKanban className="mx-auto h-10 w-10 text-[#A78BFA]" />
             <h2 className="font-display mt-4 text-xl font-bold">No assigned projects yet</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-              Youth Forge administrators invite students onto client projects from the admin console.
-              Keep your CampusLaunch profile complete — skills and GitHub links are how teams are picked.
+              Platform moderators invite students onto guided projects from the admin console.
+              Keep your CampusLaunch profile complete — skills and GitHub links help mentors match teams.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={() => navigate('/dashboard/profile')} className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] px-6 py-3 text-sm font-bold text-white hover:bg-[#7c3aed]">

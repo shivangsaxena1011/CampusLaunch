@@ -11,17 +11,32 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://campuslaunch.yuvaforge.workers.dev/resources</loc>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/apply</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://campuslaunch.yuvaforge.workers.dev/organizations</loc>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/build-project</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://campuslaunch.yuvaforge.workers.dev/about</loc>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/resources</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://campuslaunch.yuvaforge.workers.dev/organizations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -29,11 +44,6 @@
     <loc>https://campuslaunch.yuvaforge.workers.dev/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://campuslaunch.yuvaforge.workers.dev/services</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://campuslaunch.yuvaforge.workers.dev/privacy</loc>

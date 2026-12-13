@@ -231,8 +231,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-300">
                 {completion.missingFields.length > 0
-                  ? `Recommended: Add ${completion.missingFields.slice(0, 2).join(', ')} to stand out.`
-                  : 'All core fields completed. You are 3x more likely to be shortlisted by internship organizers.'}
+                  ? `Recommended: Add ${completion.missingFields.slice(0, 2).join(', ')} to present a stronger profile.`
+                  : 'All core fields completed. Reviewers can see your full skills and portfolio links.'}
               </p>
               {/* Progress track */}
               <div className="w-full bg-blue-950/80 rounded-full h-2.5 overflow-hidden border border-blue-800/80 mt-2">
@@ -322,14 +322,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             )}
           </div>
 
-          {/* Assigned Youth Forge projects */}
-          <div className="bg-gradient-to-r from-[#120D24] to-[#21123B] text-white rounded-3xl p-6 shadow-xl space-y-4">
+          {/* Assigned practical project work */}
+          <div className="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-3xl p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold">Your Youth Forge project work</h3>
-                <p className="text-[11px] text-slate-400">Real client projects you have been invited onto, with tasks and mentors.</p>
+                <h3 className="text-base font-bold">Your Guided Project Work</h3>
+                <p className="text-[11px] text-slate-300">Practical projects you have been invited onto, with milestones and mentor reviews.</p>
               </div>
-              <button type="button" onClick={() => navigate('/projects')} className="text-xs font-bold text-cyan-300 hover:underline shrink-0">
+              <button type="button" onClick={() => navigate('/projects')} className="text-xs font-bold text-sky-300 hover:underline shrink-0">
                 Open workspace →
               </button>
             </div>
@@ -338,8 +338,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               const mine = ecosystem.clientProjects.filter((p) => memberships.some((m) => m.projectId === p.id));
               if (!mine.length) {
                 return (
-                  <p className="text-xs text-slate-400">
-                    No project assignments yet. Youth Forge invites students from completed profiles — keep your skills and GitHub link current.
+                  <p className="text-xs text-slate-300">
+                    No project assignments yet. Keep your skills and GitHub link updated, or submit a request via Build Your Project.
                   </p>
                 );
               }

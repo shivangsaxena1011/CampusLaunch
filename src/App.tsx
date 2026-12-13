@@ -19,6 +19,7 @@ import {
   EcosystemData,
   EMPTY_ECOSYSTEM,
   ProjectStage,
+  StudentProjectInquiry,
 } from './types';
 import { generateUuid, roleHome, safeExternalHref } from './utils/storage';
 import { isSupabaseConfigured, supabase, fetchUserRoleFromDatabase } from './lib/supabase';
@@ -37,7 +38,8 @@ import {
   setOrganizationVerified,
   insertContactMessage,
   insertPartnershipInquiry,
-  insertBusinessInquiry,
+  insertStudentProjectInquiry,
+  updateStudentProjectInquiryStatus,
   requestDataDeletion as repoRequestDeletion,
   setDeletionStatus,
   insertAudit,
@@ -58,11 +60,15 @@ import { InternalApplicationModal } from './components/modals/InternalApplicatio
 import { ExternalRedirectModal } from './components/modals/ExternalRedirectModal';
 import { ReportModal } from './components/modals/ReportModal';
 import { SqlMigrationModal } from './components/modals/SqlMigrationModal';
+import { StructuredApplicationPayload } from './components/applications/InternshipApplicationForm';
 
 // Pages
 import { HomePage } from './pages/HomePage';
 import { DiscoveryPage } from './pages/DiscoveryPage';
 import { OpportunityDetailPage } from './pages/OpportunityDetailPage';
+import { ApplyPage } from './pages/ApplyPage';
+import { BuildProjectPage } from './pages/BuildProjectPage';
+import { FaqPage } from './pages/FaqPage';
 import { StudentDashboard } from './pages/StudentDashboard';
 import { OrganizerPortal } from './pages/OrganizerPortal';
 import { AdminDashboard } from './pages/AdminDashboard';
@@ -72,7 +78,6 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AuthPage } from './pages/AuthPage';
 import { PolicyPage } from './pages/PolicyPage';
-import { ServicesPage } from './pages/ServicesPage';
 import { ClientDashboard } from './pages/ClientDashboard';
 import { ProjectWorkspace } from './pages/ProjectWorkspace';
 
@@ -312,25 +317,29 @@ export default function App() {
     setApplyModalOpp(opp);
   };
 
-  const handleSubmitInternalApplication = async (data: {
-    coverLetter: string;
-    resumeReference: string;
-    portfolioUrl: string;
-    applicantConsent: boolean;
-  }) => {
+  const submitOpportunityApplication = async (
+    opportunityId: string,
+    data: StructuredApplicationPayload
+  ) => {
+    if (!currentUser) throw new Error('Sign in required.');
+    await repoSubmitApplication({
+      opportunityId,
+      studentId: currentUser.id,
+      coverLetter: data.coverLetter,
+      resumeReference: data.resumeReference,
+      portfolioUrl: data.portfolioUrl,
+      answers: data.answers,
+      consent: data.applicantConsent,
+    });
+    await reload(currentUser.id);
+  };
+
+  const handleSubmitInternalApplication = async (data: StructuredApplicationPayload) => {
     if (!applyModalOpp || !currentUser) return;
     try {
-      await repoSubmitApplication({
-        opportunityId: applyModalOpp.id,
-        studentId: currentUser.id,
-        coverLetter: data.coverLetter,
-        resumeReference: data.resumeReference,
-        portfolioUrl: data.portfolioUrl,
-        consent: data.applicantConsent,
-      });
+      await submitOpportunityApplication(applyModalOpp.id, data);
       setApplyModalOpp(null);
       notify(`Application for "${applyModalOpp.title}" submitted successfully!`, 'success');
-      await reload(currentUser.id);
     } catch (err) {
       notify(errMsg(err, 'Could not submit your application.'), 'error');
     }
@@ -552,14 +561,48 @@ export default function App() {
 
   /* ------------------------- ecosystem handlers ------------------------- */
 
-  const handleSubmitBusinessInquiry = async (data: Omit<BusinessInquiry, 'id' | 'status' | 'createdAt'>) => {
+  const handleSubmitStudentProjectInquiry = async (data: {
+    studentName: string;
+    studentEmail: string;
+    collegeName: string;
+    projectDomain: string;
+    projectDescription: string;
+    preferredTechnology: string;
+    academicDeadline: string;
+    budgetNote: string;
+  }) => {
     try {
-      const row = await insertBusinessInquiry(data);
-      setEcosystem((prev) => ({ ...prev, businessInquiries: [{ ...data, id: (row as { id: string }).id, status: 'new', createdAt: new Date().toISOString() }, ...prev.businessInquiries] }));
-      notify('Project inquiry received. Youth Forge will review your requirements and respond by email — no payment is taken at this stage.', 'success');
+      const saved = await insertStudentProjectInquiry({
+        ...data,
+        studentId: currentUser?.id || null,
+      });
+      setEcosystem((prev) => ({
+        ...prev,
+        studentProjectInquiries: [saved, ...prev.studentProjectInquiries],
+      }));
+      notify('Project inquiry submitted! Our mentorship team will review it shortly.', 'success');
     } catch (err) {
-      notify(errMsg(err, 'Could not submit the inquiry. The backend may not be configured yet.'), 'error');
+      notify(errMsg(err, 'Could not submit project inquiry.'), 'error');
       throw err;
+    }
+  };
+
+  const handleUpdateStudentProjectInquiry = async (
+    id: string,
+    status: StudentProjectInquiry['status'],
+    notes?: string
+  ) => {
+    try {
+      await updateStudentProjectInquiryStatus(id, status, notes);
+      setEcosystem((prev) => ({
+        ...prev,
+        studentProjectInquiries: prev.studentProjectInquiries.map((inq) =>
+          inq.id === id ? { ...inq, status, adminNotes: notes ?? inq.adminNotes } : inq
+        ),
+      }));
+      notify('Project inquiry status updated.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not update project inquiry.'), 'error');
     }
   };
 
@@ -644,6 +687,24 @@ export default function App() {
   const [pathPart, queryPart] = noHash.split('?');
   const params = new URLSearchParams(queryPart || '');
 
+  useEffect(() => {
+    const titleMap: Record<string, string> = {
+      '/': 'CampusLaunch — Student Internships & Practical Project Mentorship',
+      '/internships': 'Explore Internships — CampusLaunch',
+      '/apply': 'Apply for an Internship — CampusLaunch',
+      '/build-project': 'Build Your Project With CampusLaunch',
+      '/services': 'Build Your Project With CampusLaunch',
+      '/about': 'About CampusLaunch',
+      '/faq': 'Frequently Asked Questions — CampusLaunch',
+      '/contact': 'Contact — CampusLaunch',
+      '/privacy': 'Privacy Policy — CampusLaunch',
+      '/terms': 'Terms & Conditions — CampusLaunch',
+      '/login': 'Sign In — CampusLaunch',
+      '/signup': 'Create Account — CampusLaunch',
+    };
+    document.title = titleMap[pathPart] || 'CampusLaunch — Internships & Student Projects';
+  }, [pathPart]);
+
   const forbidden = (what: string) => (
     <div className="max-w-md mx-auto py-24 text-center space-y-4 px-4">
       <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
@@ -673,6 +734,25 @@ export default function App() {
   );
 
   const renderContent = () => {
+    const applySlugMatch = pathPart.match(/^\/internships\/([^/]+)\/apply$/);
+    if (applySlugMatch) {
+      const slug = decodeURIComponent(applySlugMatch[1]);
+      const opp = opportunities.find((o) => o.slug === slug);
+      return (
+        <ApplyPage
+          opportunity={opp}
+          opportunities={opportunities}
+          currentUser={currentUser}
+          currentProfile={currentProfile}
+          userApplications={userApplications}
+          navigate={navigate}
+          onSubmitApplication={submitOpportunityApplication}
+          onSubmitGeneralApplication={handleSubmitContact}
+          onInitiateExternalApply={handleInitiateApply}
+        />
+      );
+    }
+
     const slugMatch = pathPart.match(/^\/internships\/(.+)$/);
     if (slugMatch) {
       const slug = decodeURIComponent(slugMatch[1]);
@@ -723,20 +803,38 @@ export default function App() {
           />
         );
 
-      case '/services':
+      case '/apply':
         return (
-          <ServicesPage
-            navigate={navigate}
+          <ApplyPage
+            opportunities={opportunities}
             currentUser={currentUser}
-            onSubmitInquiry={handleSubmitBusinessInquiry}
-            notify={notify}
+            currentProfile={currentProfile}
+            userApplications={userApplications}
+            navigate={navigate}
+            onSubmitApplication={submitOpportunityApplication}
+            onSubmitGeneralApplication={handleSubmitContact}
+            onInitiateExternalApply={handleInitiateApply}
           />
         );
+
+      case '/build-project':
+      case '/services':
+        return (
+          <BuildProjectPage
+            currentUser={currentUser}
+            initialDomain={params.get('domain') || ''}
+            navigate={navigate}
+            onSubmitInquiry={handleSubmitStudentProjectInquiry}
+          />
+        );
+
+      case '/faq':
+        return <FaqPage navigate={navigate} />;
 
       case '/client': {
         if (authLoading) return loading('Checking your session…');
         if (!currentUser) return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
-        if (currentRole !== 'client' && currentRole !== 'admin') return forbidden('The client dashboard is for verified Youth Forge clients.');
+        if (currentRole !== 'client' && currentRole !== 'admin') return forbidden('The partner dashboard is restricted to authorized partner accounts.');
         return (
           <ClientDashboard
             currentUser={currentUser}
@@ -844,6 +942,8 @@ export default function App() {
             ecosystem={ecosystem}
             onUpdateProjectStage={handleUpdateProjectStage}
             onConvertInquiry={(i) => void handleConvertInquiry(i)}
+            onSaveOpportunity={handleSaveOpportunity}
+            onUpdateStudentProjectInquiry={handleUpdateStudentProjectInquiry}
           />
         );
       }
@@ -889,11 +989,11 @@ export default function App() {
     }
   };
 
-  const isDarkRoute = pathPart === '/' || pathPart === '/services' || pathPart === '/client' || pathPart === '/projects';
+  const isDarkRoute = pathPart === '/client' || pathPart === '/projects';
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans selection:bg-[#8B5CF6] selection:text-white ${
+      className={`min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white ${
         isDarkRoute ? 'bg-[#080713] text-slate-100' : 'bg-slate-50 text-slate-900'
       }`}
     >
@@ -927,6 +1027,7 @@ export default function App() {
           opportunity={applyModalOpp}
           currentUser={currentUser}
           currentProfile={currentProfile}
+          existingApplications={userApplications}
           onClose={() => setApplyModalOpp(null)}
           onSubmit={(d) => void handleSubmitInternalApplication(d)}
         />

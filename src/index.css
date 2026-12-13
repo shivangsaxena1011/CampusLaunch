@@ -5,48 +5,51 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+
   :focus-visible {
-    outline: 2px solid #22D3EE;
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  .forge-glass {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(14px);
-  }
-  .forge-gradient-text {
-    background: linear-gradient(92deg, #A78BFA 0%, #8B5CF6 45%, #22D3EE 110%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+/* Smooth glass cards & gradients */
+.cl-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.cl-gradient-text {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-::-webkit-scrollbar-track {
-  background: #0b0918;
-}
-::-webkit-scrollbar-thumb {
-  background: #2b2148;
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3d2f63;
+
+.cl-hero-grid {
+  background-image:
+    radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 55%),
+    radial-gradient(at 85% 20%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -56,8 +59,8 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.001ms !important;
   }
 }

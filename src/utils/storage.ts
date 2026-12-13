@@ -109,6 +109,27 @@ export function isValidEmail(emailStr?: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr || '');
 }
 
+export function isValidPhone(phoneStr?: string): boolean {
+  const digits = (phoneStr || '').replace(/[^\d]/g, '');
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+/**
+ * Formats confirmed compensation only. Never invents stipends, perks, or certificates.
+ */
+export function formatInternshipStipend(
+  compensationType?: string,
+  compensationDetails?: string
+): { label: string; confirmed: boolean } {
+  if (compensationType === 'unpaid') {
+    return { label: compensationDetails?.trim() || 'Unpaid / Academic', confirmed: true };
+  }
+  if ((compensationType === 'paid' || compensationType === 'stipend') && compensationDetails?.trim()) {
+    return { label: compensationDetails.trim(), confirmed: true };
+  }
+  return { label: 'Stipend not disclosed', confirmed: false };
+}
+
 export function calculateProfileCompletion(profile?: UserProfile | null): {
   percentage: number;
   missingFields: string[];

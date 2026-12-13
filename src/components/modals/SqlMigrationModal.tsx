@@ -13,7 +13,19 @@ const FILES = [
   },
   {
     name: '20261213_youth_forge_ecosystem.sql',
-    desc: 'Youth Forge ecosystem upgrade: client/mentor roles, business inquiries, client projects, milestones, tasks, team members, submissions, deliverables, agreements, invoices, payment records, notifications, experience records; tightened profile/application policies; sign-up role provisioning trigger.',
+    desc: 'Platform ecosystem upgrade: client/mentor roles, project workflows, milestones, tasks, team members, submissions, deliverables, agreements, invoices, notifications, experience records, and sign-up role provisioning.',
+  },
+  {
+    name: '20261214_google_oauth_role_claim.sql',
+    desc: 'Google OAuth post-signup role claim RPC and safety checks.',
+  },
+  {
+    name: '20261215_security_hardening.sql',
+    desc: 'Least-privilege grants, report/inquiry protections, and storage hardening.',
+  },
+  {
+    name: '20261216_campuslaunch_repositioning.sql',
+    desc: 'Optional internship deadlines, student project inquiries table + RLS, and private resumes bucket.',
   },
 ];
 

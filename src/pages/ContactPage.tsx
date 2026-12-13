@@ -79,7 +79,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
                 </div>
                 <div>
                   <p className="font-bold text-slate-800">This form</p>
-                  <p className="text-slate-500">Messages go directly to the Youth Forge team and replies are sent to the email you provide.</p>
+                  <p className="text-slate-500">Messages go directly to the CampusLaunch support team and replies are sent to the email you provide.</p>
                 </div>
               </div>
 
@@ -98,8 +98,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-800">Project work</p>
-                  <p className="text-slate-500">Businesses: the structured inquiry on the Services page gets you a proper quotation faster than a general message.</p>
+                  <p className="font-bold text-slate-800">Project support</p>
+                  <p className="text-slate-500">Students: use the Build Your Project page to send your domain, preferred tech stack, and timeline faster.</p>
                 </div>
               </div>
 

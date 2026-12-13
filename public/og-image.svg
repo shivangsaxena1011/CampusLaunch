@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
 <defs>
 <radialGradient id="ogbg" cx="50%" cy="38%" r="75%">
-<stop offset="0%" stop-color="#21123B"/><stop offset="55%" stop-color="#120D24"/><stop offset="100%" stop-color="#080713"/>
+<stop offset="0%" stop-color="#1E3A8A"/><stop offset="55%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>
 </radialGradient>
 <linearGradient id="ogword" x1="0%" y1="0%" x2="100%" y2="0%">
 <stop offset="0%" stop-color="#8B5CF6"/><stop offset="55%" stop-color="#6366F1"/><stop offset="100%" stop-color="#22D3EE"/>
@@ -53,6 +53,6 @@
 </g>
 </g>
 <text x="600" y="452" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="700" letter-spacing="-2"><tspan fill="#F8FAFC">Campus</tspan><tspan fill="url(#ogword)">Launch</tspan></text>
-<text x="600" y="512" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="500" letter-spacing="6" fill="#94A3B8">WHERE STUDENT TALENT MEETS REAL-WORLD WORK</text>
-<text x="600" y="566" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="4" fill="#A78BFA">YOUTH FORGE</text>
+<text x="600" y="512" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="500" letter-spacing="5" fill="#CBD5E1">LAUNCH YOUR CAREER. BUILD YOUR FUTURE.</text>
+<text x="600" y="566" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#93C5FD">STUDENT INTERNSHIPS &amp; MENTORED PROJECT SUPPORT</text>
 </svg>
