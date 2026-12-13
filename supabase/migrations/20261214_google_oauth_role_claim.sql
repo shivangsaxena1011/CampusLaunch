@@ -23,7 +23,7 @@ set search_path = public
 as $$
 declare
   uid uuid := auth.uid();
-  current_role text;
+  existing_role text;
 begin
   if uid is null then
     raise exception 'not authenticated';
@@ -33,11 +33,11 @@ begin
     raise exception 'invalid role';
   end if;
 
-  select role into current_role from public.user_roles where user_id = uid;
+  select role into existing_role from public.user_roles where user_id = uid;
 
   -- Privileged (or already-provisioned non-student) accounts are untouched.
-  if current_role is not null and current_role not in ('student', 'client', 'organizer') then
-    return current_role;
+  if existing_role is not null and existing_role not in ('student', 'client', 'organizer') then
+    return existing_role;
   end if;
 
   insert into public.user_roles (user_id, role, assigned_at)
