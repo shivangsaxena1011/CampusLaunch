@@ -1,147 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 110" fill="none">
-  <defs>
-    <!-- Cap Diamond Gradient for Dark Backgrounds -->
-    <linearGradient id="clCapGradDark" x1="15" y1="10" x2="85" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#2563eb" />
-      <stop offset="100%" stop-color="#7c3aed" />
-    </linearGradient>
-
-    <!-- "C" Main Crescent Gradient -->
-    <linearGradient id="clCGradientDark" x1="14" y1="34" x2="85" y2="98" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="35%" stop-color="#0284c7" />
-      <stop offset="70%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#a855f7" />
-    </linearGradient>
-
-    <!-- Rocket Upper / Left Wing -->
-    <linearGradient id="clRocketLeftDark" x1="42" y1="74" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7dd3fc" />
-      <stop offset="60%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#2563eb" />
-    </linearGradient>
-
-    <!-- Rocket Lower / Right Wing -->
-    <linearGradient id="clRocketRightDark" x1="52" y1="84" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#818cf8" />
-      <stop offset="60%" stop-color="#a855f7" />
-      <stop offset="100%" stop-color="#c084fc" />
-    </linearGradient>
-
-    <!-- Wordmark "Launch" Gradient -->
-    <linearGradient id="clWordmarkGradDark" x1="285" y1="62" x2="430" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#818cf8" />
-      <stop offset="100%" stop-color="#c084fc" />
-    </linearGradient>
-  </defs>
-
-  <!-- ==================== ICON MARK (Left) ==================== -->
-  <g transform="translate(5, 2)">
-    <!-- Skull Cap Band underneath -->
-    <path
-      d="M28 28 C34 40, 70 40, 78 26 C70 36, 34 36, 28 28 Z"
-      fill="#1e1b4b"
-    />
-
-    <!-- Mortarboard Diamond Top -->
-    <polygon
-      points="53,10 92,23 53,36 14,23"
-      fill="url(#clCapGradDark)"
-    />
-
-    <!-- Highlight Edge -->
-    <polygon
-      points="53,36 92,23 89,25 53,37"
-      fill="#ffffff"
-      opacity="0.4"
-    />
-
-    <!-- Center Button -->
-    <ellipse cx="53" cy="23" rx="2.4" ry="1.4" fill="#ffffff" />
-
-    <!-- Tassel Cord Hanging Left -->
-    <path
-      d="M53 23 C30 21, 18 25, 14 32 L14 46"
-      stroke="#38bdf8"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      fill="none"
-    />
-    <!-- Tassel Drop -->
-    <circle cx="14" cy="48" r="3" fill="#38bdf8" />
-    <path d="M11.5 49 L16.5 49 L17.5 56 L10.5 56 Z" fill="#38bdf8" />
-
-    <!-- "C" Swoosh (Campus Crescent) -->
-    <path
-      d="M48 38
-         C29 38, 14 51, 14 70
-         C14 89, 29 103, 50 103
-         C70 103, 83 92, 86 80
-         C80 83, 71 88, 58 88
-         C39 88, 27 78, 27 69
-         C27 57, 35 50, 47 48
-         C54 47, 61 49, 65 52
-         L71 42
-         C64 39, 56 38, 48 38 Z"
-      fill="url(#clCGradientDark)"
-    />
-
-    <!-- Launch Rocket Arrow -->
-    <polygon
-      points="93,44 44,76 57,68"
-      fill="url(#clRocketLeftDark)"
-    />
-    <polygon
-      points="93,44 57,68 65,89"
-      fill="url(#clRocketRightDark)"
-    />
-    <line
-      x1="57"
-      y1="68"
-      x2="93"
-      y2="44"
-      stroke="#ffffff"
-      stroke-width="1.2"
-      stroke-linecap="round"
-      opacity="0.9"
-    />
-  </g>
-
-  <!-- ==================== TYPOGRAPHY WORDMARK ==================== -->
-  <g id="wordmark">
-    <!-- "Campus" -->
-    <text
-      x="116"
-      y="66"
-      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-      font-size="44"
-      font-weight="900"
-      letter-spacing="-0.03em"
-      fill="#ffffff"
-    >Campus</text>
-
-    <!-- "Launch" -->
-    <text
-      x="288"
-      y="66"
-      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-      font-size="44"
-      font-weight="900"
-      letter-spacing="-0.03em"
-      fill="url(#clWordmarkGradDark)"
-    >Launch</text>
-
-    <!-- Tagline: "Discover. Build. Launch." -->
-    <text
-      x="120"
-      y="92"
-      font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-      font-size="13"
-      font-weight="600"
-      letter-spacing="0.32em"
-      fill="#94a3b8"
-    >DISCOVER. BUILD. LAUNCH.</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 124" fill="none">
+<defs><linearGradient id="lwword" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#8B5CF6"/><stop offset="55%" stop-color="#6366F1"/><stop offset="100%" stop-color="#22D3EE"/>
+</linearGradient></defs>
+<g transform="translate(0 2) scale(0.95)">
+<defs>
+  <linearGradient id="lwc" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#A78BFA"/><stop offset="35%" stop-color="#8B5CF6"/>
+    <stop offset="65%" stop-color="#6366F1"/><stop offset="100%" stop-color="#22D3EE"/>
+  </linearGradient>
+  <linearGradient id="lwcap" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#8B5CF6"/><stop offset="55%" stop-color="#6D28D9"/><stop offset="100%" stop-color="#2E1065"/>
+  </linearGradient>
+  <linearGradient id="lwband" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#3B1470"/><stop offset="100%" stop-color="#1E0A45"/>
+  </linearGradient>
+  <linearGradient id="lwrocket" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C7D2FE"/>
+  </linearGradient>
+  <linearGradient id="lwtrail" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#A5F3FC"/><stop offset="55%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/>
+  </linearGradient>
+  <linearGradient id="lworbit" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8B5CF6"/><stop offset="50%" stop-color="#818CF8"/><stop offset="100%" stop-color="#22D3EE"/>
+  </linearGradient>
+</defs>
+<ellipse cx="58" cy="68" rx="51" ry="16.5" transform="rotate(-22 58 68)" fill="none" stroke="url(#lworbit)" stroke-width="2.6" opacity="0.9"/>
+<path d="M81 49 A30 30 0 1 0 81 87" fill="none" stroke="#4C1D95" stroke-width="16.5" stroke-linecap="round" opacity="0.35" transform="translate(2.5 3.5)"/>
+<path d="M81 47 A30 30 0 1 0 81 85" fill="none" stroke="url(#lwc)" stroke-width="16" stroke-linecap="round"/>
+<path d="M81 47 A30 30 0 1 0 81 85" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.1" transform="translate(-3 -3.5)"/>
+<path d="M40 34 L40 47 C48 53 64 53 72 47 L72 34 C64 39.5 48 39.5 40 34 Z" fill="url(#lwband)"/>
+<polygon points="10,32 56,15 102,32 56,49" fill="url(#lwcap)"/>
+<polygon points="56,15 102,32 56,49" fill="#A78BFA" opacity="0.28"/>
+<polygon points="10,32 56,49 56,15" fill="#2E1065" opacity="0.25"/>
+<line x1="13" y1="33.5" x2="53" y2="47" stroke="#C4B5FD" stroke-width="1.6" opacity="0.65" stroke-linecap="round"/>
+<path d="M17 34 C14.5 42 14.5 48 16.5 54" fill="none" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="16.5" cy="57" r="3.2" fill="#8B5CF6"/>
+<path d="M12.8 59.5 L20.2 59.5 L18.6 67 L14.4 67 Z" fill="#7C3AED"/>
+<g transform="translate(96 29) rotate(42) scale(0.92)">
+  <path d="M-4.5 10 C-3 20.5 3 20.5 4.5 10 C2.5 14.5 -2.5 14.5 -4.5 10 Z" fill="url(#lwtrail)"/>
+  <path d="M-5 1 L-12.5 12 L-4 11 Z" fill="#8B5CF6"/>
+  <path d="M5 1 L12.5 12 L4 11 Z" fill="#7C3AED"/>
+  <path d="M0 -18 C6 -10 7.5 -2 6 8 L4 12 L-4 12 L-6 8 C-7.5 -2 -6 -10 0 -18 Z" fill="url(#lwrocket)" stroke="#A5B4FC" stroke-width="0.9"/>
+  <path d="M0 -18 C3.4 -13.5 5 -10 5.6 -5.5 L-5.6 -5.5 C-5 -10 -3.4 -13.5 0 -18 Z" fill="#7C3AED"/>
+  <circle cx="0" cy="-0.5" r="3.5" fill="#164E63" stroke="#E0E7FF" stroke-width="1.5"/>
+  <circle cx="-1.1" cy="-1.8" r="1" fill="#A5F3FC" opacity="0.9"/>
+</g>
+</g>
+<text x="124" y="58" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="#FFFFFF" textLength="172" lengthAdjust="spacingAndGlyphs">Campus</text>
+<text x="302" y="58" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="url(#lwword)" textLength="152" lengthAdjust="spacingAndGlyphs">Launch</text>
+<text x="126" y="92" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" letter-spacing="2.5" fill="#64748B" textLength="400" lengthAdjust="spacingAndGlyphs">WHERE STUDENT TALENT MEETS REAL-WORLD WORK</text>
 </svg>

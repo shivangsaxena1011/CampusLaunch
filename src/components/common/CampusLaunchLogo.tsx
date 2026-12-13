@@ -1,262 +1,224 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export interface CampusLaunchLogoProps {
   /**
-   * 'full': Icon mark + "CampusLaunch" + tagline "Discover. Build. Launch."
+   * 'full': Icon mark + "CampusLaunch" + tagline
    * 'compact': Icon mark + "CampusLaunch" without tagline
    * 'icon': Icon mark only
    */
   variant?: 'full' | 'compact' | 'icon';
   /**
-   * 'light': Dark text on light background
-   * 'dark': White text for dark/navy backgrounds
+   * 'light': Dark wordmark text on light background
+   * 'dark': White wordmark text for dark backgrounds
    */
   theme?: 'light' | 'dark';
-  /**
-   * Custom height in pixels (default 40 for full, 36 for compact, 36 for icon)
-   */
   height?: number;
   className?: string;
   showTagline?: boolean;
 }
 
+/**
+ * CampusLaunch emblem (2026 brand artwork, recreated as vector):
+ * a violet→cyan ribbon "C" with a graduation cap, a rocket launching
+ * from its opening, and an orbit swoosh. Wordmark: "Campus" in solid,
+ * "Launch" in the violet→cyan brand gradient.
+ */
+function Emblem({ p }: { p: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${p}c`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#A78BFA" />
+          <stop offset="35%" stopColor="#8B5CF6" />
+          <stop offset="65%" stopColor="#6366F1" />
+          <stop offset="100%" stopColor="#22D3EE" />
+        </linearGradient>
+        <linearGradient id={`${p}cap`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#8B5CF6" />
+          <stop offset="55%" stopColor="#6D28D9" />
+          <stop offset="100%" stopColor="#2E1065" />
+        </linearGradient>
+        <linearGradient id={`${p}band`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#3B1470" />
+          <stop offset="100%" stopColor="#1E0A45" />
+        </linearGradient>
+        <linearGradient id={`${p}rocket`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#C7D2FE" />
+        </linearGradient>
+        <linearGradient id={`${p}trail`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#A5F3FC" />
+          <stop offset="55%" stopColor="#22D3EE" />
+          <stop offset="100%" stopColor="#8B5CF6" />
+        </linearGradient>
+        <linearGradient id={`${p}orbit`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#8B5CF6" />
+          <stop offset="50%" stopColor="#818CF8" />
+          <stop offset="100%" stopColor="#22D3EE" />
+        </linearGradient>
+      </defs>
+
+      {/* Orbit swoosh */}
+      <ellipse
+        cx="58"
+        cy="68"
+        rx="51"
+        ry="16.5"
+        transform="rotate(-22 58 68)"
+        fill="none"
+        stroke={`url(#${p}orbit)`}
+        strokeWidth="2.6"
+        opacity="0.9"
+      />
+
+      {/* Ribbon "C" (soft shadow pass, then gradient pass) */}
+      <path
+        d="M81 49 A30 30 0 1 0 81 87"
+        fill="none"
+        stroke="#4C1D95"
+        strokeWidth="16.5"
+        strokeLinecap="round"
+        opacity="0.35"
+        transform="translate(2.5 3.5)"
+      />
+      <path
+        d="M81 47 A30 30 0 1 0 81 85"
+        fill="none"
+        stroke={`url(#${p}c)`}
+        strokeWidth="16"
+        strokeLinecap="round"
+      />
+      <path
+        d="M81 47 A30 30 0 1 0 81 85"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.1"
+        transform="translate(-3 -3.5)"
+      />
+
+      {/* Graduation cap */}
+      <path d="M40 34 L40 47 C48 53 64 53 72 47 L72 34 C64 39.5 48 39.5 40 34 Z" fill={`url(#${p}band)`} />
+      <polygon points="10,32 56,15 102,32 56,49" fill={`url(#${p}cap)`} />
+      <polygon points="56,15 102,32 56,49" fill="#A78BFA" opacity="0.28" />
+      <polygon points="10,32 56,49 56,15" fill="#2E1065" opacity="0.25" />
+      <line x1="13" y1="33.5" x2="53" y2="47" stroke="#C4B5FD" strokeWidth="1.6" opacity="0.65" strokeLinecap="round" />
+      {/* Tassel */}
+      <path d="M17 34 C14.5 42 14.5 48 16.5 54" fill="none" stroke="#A78BFA" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="16.5" cy="57" r="3.2" fill="#8B5CF6" />
+      <path d="M12.8 59.5 L20.2 59.5 L18.6 67 L14.4 67 Z" fill="#7C3AED" />
+
+      {/* Rocket launching from the C opening */}
+      <g transform="translate(96 29) rotate(42) scale(0.92)">
+        <path d="M-4.5 10 C-3 20.5 3 20.5 4.5 10 C2.5 14.5 -2.5 14.5 -4.5 10 Z" fill={`url(#${p}trail)`} />
+        <path d="M-5 1 L-12.5 12 L-4 11 Z" fill="#8B5CF6" />
+        <path d="M5 1 L12.5 12 L4 11 Z" fill="#7C3AED" />
+        <path
+          d="M0 -18 C6 -10 7.5 -2 6 8 L4 12 L-4 12 L-6 8 C-7.5 -2 -6 -10 0 -18 Z"
+          fill={`url(#${p}rocket)`}
+          stroke="#A5B4FC"
+          strokeWidth="0.9"
+        />
+        <path d="M0 -18 C3.4 -13.5 5 -10 5.6 -5.5 L-5.6 -5.5 C-5 -10 -3.4 -13.5 0 -18 Z" fill="#7C3AED" />
+        <circle cx="0" cy="-0.5" r="3.5" fill="#164E63" stroke="#E0E7FF" strokeWidth="1.5" />
+        <circle cx="-1.1" cy="-1.8" r="1" fill="#A5F3FC" opacity="0.9" />
+      </g>
+    </>
+  );
+}
+
 export const CampusLaunchLogo: React.FC<CampusLaunchLogoProps> = ({
   variant = 'compact',
   theme = 'light',
-  height = variant === 'full' ? 44 : 38,
+  height = variant === 'full' ? 46 : 38,
   className = '',
   showTagline = variant === 'full',
 }) => {
   const isDark = theme === 'dark';
-  const idPrefix = isDark ? 'cldark_' : 'cllight_';
+  const p = `cl${useId().replace(/[^a-zA-Z0-9]/g, '')}_`;
 
-  // If icon-only variant
   if (variant === 'icon') {
     return (
       <svg
-        viewBox="0 0 115 115"
+        viewBox="0 0 120 120"
         height={height}
         width={height}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 ${className}`}
-        aria-label="CampusLaunch Logo"
+        role="img"
+        aria-label="CampusLaunch logo"
       >
-        <defs>
-          <linearGradient id={`${idPrefix}cap`} x1="15" y1="10" x2="85" y2="40" gradientUnits="userSpaceOnUse">
-            {isDark ? (
-              <>
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="50%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#7c3aed" />
-              </>
-            ) : (
-              <>
-                <stop offset="0%" stop-color="#0a192f" />
-                <stop offset="55%" stop-color="#0f2b5c" />
-                <stop offset="100%" stop-color="#1d4ed8" />
-              </>
-            )}
-          </linearGradient>
-
-          <linearGradient id={`${idPrefix}band`} x1="25" y1="26" x2="75" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color={isDark ? '#1e1b4b' : '#071326'} />
-            <stop offset="100%" stop-color={isDark ? '#312e81' : '#0f2142'} />
-          </linearGradient>
-
-          <linearGradient id={`${idPrefix}c`} x1="14" y1="34" x2="85" y2="98" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color={isDark ? '#38bdf8' : '#00b4d8'} />
-            <stop offset="25%" stop-color={isDark ? '#0284c7' : '#0077b6'} />
-            <stop offset="50%" stop-color="#2563eb" />
-            <stop offset="75%" stop-color="#6366f1" />
-            <stop offset="100%" stop-color={isDark ? '#a855f7' : '#8b5cf6'} />
-          </linearGradient>
-
-          <linearGradient id={`${idPrefix}rLeft`} x1="42" y1="74" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color={isDark ? '#7dd3fc' : '#38bdf8'} />
-            <stop offset="50%" stop-color="#2563eb" />
-            <stop offset="100%" stop-color="#1e40af" />
-          </linearGradient>
-
-          <linearGradient id={`${idPrefix}rRight`} x1="52" y1="84" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#6366f1" />
-            <stop offset="60%" stop-color={isDark ? '#a855f7' : '#7c3aed'} />
-            <stop offset="100%" stop-color={isDark ? '#c084fc' : '#9333ea'} />
-          </linearGradient>
-
-          <linearGradient id={`${idPrefix}tassel`} x1="16" y1="26" x2="16" y2="50" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color={isDark ? '#38bdf8' : '#0f2b5c'} />
-            <stop offset="100%" stop-color={isDark ? '#0284c7' : '#071326'} />
-          </linearGradient>
-        </defs>
-
-        <g transform="translate(6, 4)">
-          <path d="M28 28 C34 40, 70 40, 78 26 C70 36, 34 36, 28 28 Z" fill={`url(#${idPrefix}band)`} />
-          <polygon points="53,10 92,23 53,36 14,23" fill={`url(#${idPrefix}cap)`} />
-          <polygon points="53,36 92,23 89,25 53,37" fill={isDark ? '#ffffff' : '#3b82f6'} opacity="0.6" />
-          <polygon points="14,23 53,36 53,37 16,25" fill="#1e3a8a" opacity="0.8" />
-          <ellipse cx="53" cy="23" rx="2.4" ry="1.4" fill={isDark ? '#ffffff' : '#071326'} />
-          <path d="M53 23 C30 21, 18 25, 14 32 L14 46" stroke={`url(#${idPrefix}tassel)`} strokeWidth="2.2" strokeLinecap="round" fill="none" />
-          <circle cx="14" cy="48" r="3" fill={isDark ? '#38bdf8' : '#071326'} />
-          <path d="M11.5 49 L16.5 49 L17.5 56 L10.5 56 Z" fill={isDark ? '#38bdf8' : '#071326'} />
-          <path
-            d="M48 38 C29 38, 14 51, 14 70 C14 89, 29 103, 50 103 C70 103, 83 92, 86 80 C80 83, 71 88, 58 88 C39 88, 27 78, 27 69 C27 57, 35 50, 47 48 C54 47, 61 49, 65 52 L71 42 C64 39, 56 38, 48 38 Z"
-            fill={`url(#${idPrefix}c)`}
-          />
-          <path d="M27 69 C27 82, 40 94, 58 94 C71 94, 80 87, 84 79 C76 85, 64 88, 54 87 C39 85, 29 77, 27 69 Z" fill="#6d28d9" opacity="0.75" />
-          <polygon points="93,44 44,76 57,68" fill={`url(#${idPrefix}rLeft)`} />
-          <polygon points="93,44 57,68 65,89" fill={`url(#${idPrefix}rRight)`} />
-          <polygon points="44,76 57,68 52,74" fill="#1e3a8a" />
-          <polygon points="57,68 65,89 59,78" fill="#4338ca" />
-          <line x1="57" y1="68" x2="93" y2="44" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
-        </g>
+        <Emblem p={p} />
       </svg>
     );
   }
 
-  // Full / Compact Horizontal Logo with typography
-  const aspectRatio = showTagline ? 480 / 110 : 470 / 84;
-  const computedWidth = height * aspectRatio;
-
+  const viewW = showTagline ? 560 : 520;
+  const viewH = showTagline ? 124 : 92;
   return (
     <svg
-      viewBox={showTagline ? '0 0 480 110' : '0 0 470 84'}
+      viewBox={`0 0 ${viewW} ${viewH}`}
       height={height}
-      width={computedWidth}
+      width={(height * viewW) / viewH}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 overflow-visible ${className}`}
-      aria-label="CampusLaunch Logo"
+      role="img"
+      aria-label="CampusLaunch logo"
     >
       <defs>
-        <linearGradient id={`${idPrefix}cap`} x1="15" y1="10" x2="85" y2="40" gradientUnits="userSpaceOnUse">
-          {isDark ? (
-            <>
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="50%" stop-color="#2563eb" />
-              <stop offset="100%" stop-color="#7c3aed" />
-            </>
-          ) : (
-            <>
-              <stop offset="0%" stop-color="#0a192f" />
-              <stop offset="55%" stop-color="#0f2b5c" />
-              <stop offset="100%" stop-color="#1d4ed8" />
-            </>
-          )}
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}band`} x1="25" y1="26" x2="75" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color={isDark ? '#1e1b4b' : '#071326'} />
-          <stop offset="100%" stop-color={isDark ? '#312e81' : '#0f2142'} />
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}c`} x1="14" y1="34" x2="85" y2="98" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color={isDark ? '#38bdf8' : '#00b4d8'} />
-          <stop offset="25%" stop-color={isDark ? '#0284c7' : '#0077b6'} />
-          <stop offset="50%" stop-color="#2563eb" />
-          <stop offset="75%" stop-color="#6366f1" />
-          <stop offset="100%" stop-color={isDark ? '#a855f7' : '#8b5cf6'} />
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}rLeft`} x1="42" y1="74" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color={isDark ? '#7dd3fc' : '#38bdf8'} />
-          <stop offset="50%" stop-color="#2563eb" />
-          <stop offset="100%" stop-color="#1e40af" />
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}rRight`} x1="52" y1="84" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#6366f1" />
-          <stop offset="60%" stop-color={isDark ? '#a855f7' : '#7c3aed'} />
-          <stop offset="100%" stop-color={isDark ? '#c084fc' : '#9333ea'} />
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}tassel`} x1="16" y1="26" x2="16" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color={isDark ? '#38bdf8' : '#0f2b5c'} />
-          <stop offset="100%" stop-color={isDark ? '#0284c7' : '#071326'} />
-        </linearGradient>
-
-        <linearGradient id={`${idPrefix}wordmark`} x1="280" y1="62" x2="430" y2="62" gradientUnits="userSpaceOnUse">
-          {isDark ? (
-            <>
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="50%" stop-color="#818cf8" />
-              <stop offset="100%" stop-color="#c084fc" />
-            </>
-          ) : (
-            <>
-              <stop offset="0%" stop-color="#2563eb" />
-              <stop offset="50%" stop-color="#6366f1" />
-              <stop offset="100%" stop-color="#8b5cf6" />
-            </>
-          )}
+        <linearGradient id={`${p}word`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#8B5CF6" />
+          <stop offset="55%" stopColor="#6366F1" />
+          <stop offset="100%" stopColor="#22D3EE" />
         </linearGradient>
       </defs>
-
-      {/* ICON MARK */}
-      <g transform={showTagline ? 'translate(4, 2)' : 'translate(4, -10)'}>
-        <path d="M28 28 C34 40, 70 40, 78 26 C70 36, 34 36, 28 28 Z" fill={`url(#${idPrefix}band)`} />
-        <polygon points="53,10 92,23 53,36 14,23" fill={`url(#${idPrefix}cap)`} />
-        <polygon points="53,36 92,23 89,25 53,37" fill={isDark ? '#ffffff' : '#3b82f6'} opacity="0.6" />
-        <polygon points="14,23 53,36 53,37 16,25" fill="#1e3a8a" opacity="0.8" />
-        <ellipse cx="53" cy="23" rx="2.4" ry="1.4" fill={isDark ? '#ffffff' : '#071326'} />
-        <path d="M53 23 C30 21, 18 25, 14 32 L14 46" stroke={`url(#${idPrefix}tassel)`} strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle cx="14" cy="48" r="3" fill={isDark ? '#38bdf8' : '#071326'} />
-        <path d="M11.5 49 L16.5 49 L17.5 56 L10.5 56 Z" fill={isDark ? '#38bdf8' : '#071326'} />
-        <path
-          d="M48 38 C29 38, 14 51, 14 70 C14 89, 29 103, 50 103 C70 103, 83 92, 86 80 C80 83, 71 88, 58 88 C39 88, 27 78, 27 69 C27 57, 35 50, 47 48 C54 47, 61 49, 65 52 L71 42 C64 39, 56 38, 48 38 Z"
-          fill={`url(#${idPrefix}c)`}
-        />
-        <path d="M27 69 C27 82, 40 94, 58 94 C71 94, 80 87, 84 79 C76 85, 64 88, 54 87 C39 85, 29 77, 27 69 Z" fill="#6d28d9" opacity="0.75" />
-        <polygon points="93,44 44,76 57,68" fill={`url(#${idPrefix}rLeft)`} />
-        <polygon points="93,44 57,68 65,89" fill={`url(#${idPrefix}rRight)`} />
-        <polygon points="44,76 57,68 52,74" fill="#1e3a8a" />
-        <polygon points="57,68 65,89 59,78" fill="#4338ca" />
-        <line x1="57" y1="68" x2="93" y2="44" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
+      <g transform={`translate(0 2) scale(${showTagline ? 0.95 : 0.72})`}>
+        <Emblem p={p} />
       </g>
-
-      {/* TYPOGRAPHY */}
-      <g transform={showTagline ? 'translate(0, 0)' : 'translate(0, -12)'}>
-        {/* Campus */}
+      <text
+        x="124"
+        y={showTagline ? 58 : 56}
+        fontFamily="'Space Grotesk', system-ui, sans-serif"
+        fontSize="44"
+        fontWeight="700"
+        letterSpacing="-1"
+        fill={isDark ? '#FFFFFF' : '#0B0714'}
+        textLength="172"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        Campus
+      </text>
+      <text
+        x="302"
+        y={showTagline ? 58 : 56}
+        fontFamily="'Space Grotesk', system-ui, sans-serif"
+        fontSize="44"
+        fontWeight="700"
+        letterSpacing="-1"
+        fill={`url(#${p}word)`}
+        textLength="152"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        Launch
+      </text>
+      {showTagline && (
         <text
-          x="114"
-          y="66"
-          fontFamily="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
-          fontSize="44"
-          fontWeight="900"
-          letterSpacing="-0.03em"
-          fill={isDark ? '#ffffff' : '#0f172a'}
+          x="126"
+          y="92"
+          fontFamily="'Space Grotesk', system-ui, sans-serif"
+          fontSize="12.5"
+          fontWeight="500"
+          letterSpacing="2.5"
+          fill={isDark ? '#94A3B8' : '#64748B'}
+          textLength="400"
+          lengthAdjust="spacingAndGlyphs"
         >
-          Campus
+          WHERE STUDENT TALENT MEETS REAL-WORLD WORK
         </text>
-
-        {/* Launch */}
-        <text
-          x="286"
-          y="66"
-          fontFamily="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
-          fontSize="44"
-          fontWeight="900"
-          letterSpacing="-0.03em"
-          fill={`url(#${idPrefix}wordmark)`}
-        >
-          Launch
-        </text>
-
-        {/* Tagline */}
-        {showTagline && (
-          <text
-            x="118"
-            y="92"
-            fontFamily="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
-            fontSize="13"
-            fontWeight="600"
-            letterSpacing="0.32em"
-            fill={isDark ? '#94a3b8' : '#64748b'}
-          >
-            DISCOVER. BUILD. LAUNCH.
-          </text>
-        )}
-      </g>
+      )}
     </svg>
   );
 };

@@ -1,81 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <defs>
-    <!-- Background Squircle Gradient -->
-    <linearGradient id="appBgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#f1f5f9" />
-    </linearGradient>
-
-    <!-- App Cap Gradient -->
-    <linearGradient id="appCapGrad" x1="25" y1="18" x2="95" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0a192f" />
-      <stop offset="55%" stop-color="#0f2b5c" />
-      <stop offset="100%" stop-color="#1d4ed8" />
-    </linearGradient>
-
-    <!-- App "C" Gradient -->
-    <linearGradient id="appCGrad" x1="20" y1="42" x2="94" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00b4d8" />
-      <stop offset="25%" stop-color="#0077b6" />
-      <stop offset="50%" stop-color="#2563eb" />
-      <stop offset="75%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#8b5cf6" />
-    </linearGradient>
-
-    <!-- Rocket Upper -->
-    <linearGradient id="appRocketLeft" x1="50" y1="82" x2="102" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#2563eb" />
-      <stop offset="100%" stop-color="#1e40af" />
-    </linearGradient>
-
-    <!-- Rocket Lower -->
-    <linearGradient id="appRocketRight" x1="62" y1="92" x2="102" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366f1" />
-      <stop offset="60%" stop-color="#7c3aed" />
-      <stop offset="100%" stop-color="#9333ea" />
-    </linearGradient>
-  </defs>
-
-  <!-- Squircle Base with subtle shadow -->
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#appBgGrad)" stroke="#e2e8f0" stroke-width="2" />
-
-  <!-- Logo Mark centered -->
-  <g transform="translate(6, 4)">
-    <!-- Skull Cap Band -->
-    <path d="M32 30 C38 42, 74 42, 82 28 C74 38, 38 38, 32 30 Z" fill="#071326" />
-
-    <!-- Cap Diamond -->
-    <polygon points="57,12 96,25 57,38 18,25" fill="url(#appCapGrad)" />
-    <polygon points="57,38 96,25 93,27 57,39" fill="#3b82f6" opacity="0.6" />
-    <polygon points="18,25 57,38 57,39 20,27" fill="#1e3a8a" opacity="0.8" />
-    <ellipse cx="57" cy="25" rx="2.5" ry="1.5" fill="#071326" />
-
-    <!-- Tassel -->
-    <path d="M57 25 C34 23, 22 27, 18 34 L18 48" stroke="#071326" stroke-width="2.4" stroke-linecap="round" fill="none" />
-    <circle cx="18" cy="50" r="3.2" fill="#071326" />
-    <path d="M15.5 51 L20.5 51 L21.5 58 L14.5 58 Z" fill="#071326" />
-
-    <!-- "C" Swoosh -->
-    <path
-      d="M52 40
-         C33 40, 18 53, 18 72
-         C18 91, 33 105, 54 105
-         C74 105, 87 94, 90 82
-         C84 85, 75 90, 62 90
-         C43 90, 31 80, 31 71
-         C31 59, 39 52, 51 50
-         C58 49, 65 51, 69 54
-         L75 44
-         C68 41, 60 40, 52 40 Z"
-      fill="url(#appCGrad)"
-    />
-
-    <!-- Launch Arrow -->
-    <polygon points="97,46 48,78 61,70" fill="url(#appRocketLeft)" />
-    <polygon points="97,46 61,70 69,91" fill="url(#appRocketRight)" />
-    <polygon points="48,78 61,70 56,76" fill="#1e3a8a" />
-    <polygon points="61,70 69,91 63,80" fill="#4338ca" />
-    <line x1="61" y1="70" x2="97" y2="46" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none"><rect width="180" height="180" rx="38" fill="#120D24"/><g transform="translate(10 10) scale(1.3333)">
+<defs>
+  <linearGradient id="appc" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#A78BFA"/><stop offset="35%" stop-color="#8B5CF6"/>
+    <stop offset="65%" stop-color="#6366F1"/><stop offset="100%" stop-color="#22D3EE"/>
+  </linearGradient>
+  <linearGradient id="appcap" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#8B5CF6"/><stop offset="55%" stop-color="#6D28D9"/><stop offset="100%" stop-color="#2E1065"/>
+  </linearGradient>
+  <linearGradient id="appband" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#3B1470"/><stop offset="100%" stop-color="#1E0A45"/>
+  </linearGradient>
+  <linearGradient id="approcket" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C7D2FE"/>
+  </linearGradient>
+  <linearGradient id="apptrail" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#A5F3FC"/><stop offset="55%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/>
+  </linearGradient>
+  <linearGradient id="apporbit" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8B5CF6"/><stop offset="50%" stop-color="#818CF8"/><stop offset="100%" stop-color="#22D3EE"/>
+  </linearGradient>
+</defs>
+<ellipse cx="58" cy="68" rx="51" ry="16.5" transform="rotate(-22 58 68)" fill="none" stroke="url(#apporbit)" stroke-width="2.6" opacity="0.9"/>
+<path d="M81 49 A30 30 0 1 0 81 87" fill="none" stroke="#4C1D95" stroke-width="16.5" stroke-linecap="round" opacity="0.35" transform="translate(2.5 3.5)"/>
+<path d="M81 47 A30 30 0 1 0 81 85" fill="none" stroke="url(#appc)" stroke-width="16" stroke-linecap="round"/>
+<path d="M81 47 A30 30 0 1 0 81 85" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.1" transform="translate(-3 -3.5)"/>
+<path d="M40 34 L40 47 C48 53 64 53 72 47 L72 34 C64 39.5 48 39.5 40 34 Z" fill="url(#appband)"/>
+<polygon points="10,32 56,15 102,32 56,49" fill="url(#appcap)"/>
+<polygon points="56,15 102,32 56,49" fill="#A78BFA" opacity="0.28"/>
+<polygon points="10,32 56,49 56,15" fill="#2E1065" opacity="0.25"/>
+<line x1="13" y1="33.5" x2="53" y2="47" stroke="#C4B5FD" stroke-width="1.6" opacity="0.65" stroke-linecap="round"/>
+<path d="M17 34 C14.5 42 14.5 48 16.5 54" fill="none" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="16.5" cy="57" r="3.2" fill="#8B5CF6"/>
+<path d="M12.8 59.5 L20.2 59.5 L18.6 67 L14.4 67 Z" fill="#7C3AED"/>
+<g transform="translate(96 29) rotate(42) scale(0.92)">
+  <path d="M-4.5 10 C-3 20.5 3 20.5 4.5 10 C2.5 14.5 -2.5 14.5 -4.5 10 Z" fill="url(#apptrail)"/>
+  <path d="M-5 1 L-12.5 12 L-4 11 Z" fill="#8B5CF6"/>
+  <path d="M5 1 L12.5 12 L4 11 Z" fill="#7C3AED"/>
+  <path d="M0 -18 C6 -10 7.5 -2 6 8 L4 12 L-4 12 L-6 8 C-7.5 -2 -6 -10 0 -18 Z" fill="url(#approcket)" stroke="#A5B4FC" stroke-width="0.9"/>
+  <path d="M0 -18 C3.4 -13.5 5 -10 5.6 -5.5 L-5.6 -5.5 C-5 -10 -3.4 -13.5 0 -18 Z" fill="#7C3AED"/>
+  <circle cx="0" cy="-0.5" r="3.5" fill="#164E63" stroke="#E0E7FF" stroke-width="1.5"/>
+  <circle cx="-1.1" cy="-1.8" r="1" fill="#A5F3FC" opacity="0.9"/>
+</g>
+</g></svg>
