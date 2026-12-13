@@ -24,6 +24,7 @@ interface DiscoveryPageProps {
   onInitiateApply: (opp: Opportunity) => void;
   initialQuery?: string;
   initialCategory?: string;
+  initialMode?: string;
 }
 
 export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
@@ -35,13 +36,14 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
   onInitiateApply,
   initialQuery = '',
   initialCategory = '',
+  initialMode = 'all',
 }) => {
   const isHackathon = type === 'hackathon';
 
   // Filters State
   const [search, setSearch] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedMode, setSelectedMode] = useState<string>('all');
+  const [selectedMode, setSelectedMode] = useState<string>(initialMode);
   const [compensationFilter, setCompensationFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'closing_soon'>('open');
   const [sortBy, setSortBy] = useState<'deadline_asc' | 'created_desc' | 'featured'>('deadline_asc');

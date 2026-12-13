@@ -100,7 +100,7 @@ export const OpportunityDetailPage: React.FC<OpportunityDetailPageProps> = ({
           <div className="space-y-0.5">
             <p className="font-bold">Sample Demonstration Listing</p>
             <p className="text-amber-800 text-[11px] leading-relaxed">
-              This record is designated as sample data for platform demonstration purposes. Production applications submitted to this record are stored in the local sandbox or test database.
+              This record is designated as sample data for platform demonstration purposes. Do not submit personal documents to it.
             </p>
           </div>
         </div>
@@ -284,6 +284,28 @@ export const OpportunityDetailPage: React.FC<OpportunityDetailPageProps> = ({
               <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-100 text-xs sm:text-sm text-amber-950 leading-relaxed whitespace-pre-line">
                 {opportunity.problemStatement}
               </div>
+            </div>
+          )}
+
+          {/* Mentorship & learning outcomes */}
+          {(opportunity.mentorshipDetails || opportunity.learningOutcomes) && (
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+              {opportunity.mentorshipDetails && (
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Users className="w-4 h-4 text-purple-600" /> Mentorship
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">{opportunity.mentorshipDetails}</p>
+                </div>
+              )}
+              {opportunity.learningOutcomes && (
+                <div className={opportunity.mentorshipDetails ? 'pt-4 border-t border-slate-100' : ''}>
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" /> What you will learn
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">{opportunity.learningOutcomes}</p>
+                </div>
+              )}
             </div>
           )}
 

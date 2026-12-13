@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MapPin, ShieldCheck, Terminal, Heart } from 'lucide-react';
+import { Terminal, GitBranch, ShieldCheck } from 'lucide-react';
 import { SITE_CONFIG } from '../../config/branding';
 import { CampusLaunchLogo } from './CampusLaunchLogo';
 
@@ -9,120 +9,91 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ navigate, onOpenSqlModal }) => {
+  const col = (title: string, links: { label: string; path: string }[]) => (
+    <div>
+      <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-100">{title}</h4>
+      <ul className="space-y-2.5 text-[13px]">
+        {links.map((link) => (
+          <li key={link.label}>
+            {link.path.startsWith('http') ? (
+              <a href={link.path} target="_blank" rel="noopener noreferrer" className="text-slate-400 transition hover:text-[#22D3EE]">
+                {link.label}
+              </a>
+            ) : (
+              <button type="button" onClick={() => navigate(link.path)} className="text-slate-400 transition hover:text-[#22D3EE]">
+                {link.label}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
   return (
-    <footer className="bg-slate-50 text-slate-600 border-t border-slate-200 pt-16 pb-12 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-200">
-          {/* Brand Col */}
-          <div className="lg:col-span-2 space-y-4">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="flex items-center text-left focus:outline-none group hover:opacity-90 transition-opacity"
-            >
-              <CampusLaunchLogo variant="full" showTagline={true} height={44} />
+    <footer className="border-t border-white/8 bg-[#060510] pt-16 text-slate-400">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 border-b border-white/8 pb-12 md:grid-cols-2 lg:grid-cols-5">
+          <div className="space-y-4 lg:col-span-2">
+            <button type="button" onClick={() => navigate('/')} className="flex items-center gap-3 text-left" aria-label="Youth Forge CampusLaunch home">
+              <CampusLaunchLogo variant="icon" height={40} />
+              <span className="leading-none">
+                <span className="block text-[9px] font-bold uppercase tracking-[0.3em] text-[#A78BFA]">Youth Forge</span>
+                <span className="font-display block text-xl font-bold tracking-tight text-white">
+                  Campus<span className="forge-gradient-text">Launch</span>
+                </span>
+              </span>
             </button>
-            <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-              {SITE_CONFIG.description}
-            </p>
-            <div className="pt-2 flex flex-col gap-2 text-xs text-slate-500">
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>{SITE_CONFIG.contact.address}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>{SITE_CONFIG.contact.supportEmail}</span>
-              </span>
+            <p className="max-w-sm text-[13px] leading-relaxed">{SITE_CONFIG.description}</p>
+            <p className="text-[12px] font-semibold text-[#22D3EE]">{SITE_CONFIG.parentTagline}</p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <a
+                href={SITE_CONFIG.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-[#22D3EE]/50 hover:text-white"
+              >
+                <GitBranch className="h-3.5 w-3.5" /> Source code
+              </a>
+              <button
+                type="button"
+                onClick={onOpenSqlModal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-[#8B5CF6]/50 hover:text-white"
+              >
+                <Terminal className="h-3.5 w-3.5 text-[#A78BFA]" /> Database schema
+              </button>
             </div>
           </div>
 
-          {/* Students Column */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
-              For Students
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              {SITE_CONFIG.navigation.footerStudents.map((link) => (
-                <li key={link.label}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(link.path)}
-                    className="hover:text-blue-600 transition-colors"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {col('For Students', SITE_CONFIG.navigation.footerStudents)}
+          {col('For Business', SITE_CONFIG.navigation.footerBusiness)}
 
-          {/* Colleges & Organizers Column */}
           <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
-              Colleges & Orgs
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              {SITE_CONFIG.navigation.footerColleges.map((link) => (
-                <li key={link.label}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(link.path)}
-                    className="hover:text-blue-600 transition-colors"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Governance & Compliance */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
-              Compliance & Legal
-            </h4>
-            <ul className="space-y-2.5 text-xs">
+            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-100">Company & Legal</h4>
+            <ul className="space-y-2.5 text-[13px]">
               {SITE_CONFIG.navigation.footerLegal.map((link) => (
                 <li key={link.label}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(link.path)}
-                    className="hover:text-blue-600 transition-colors"
-                  >
-                    {link.label}
-                  </button>
+                  {link.path.startsWith('http') ? (
+                    <a href={link.path} target="_blank" rel="noopener noreferrer" className="text-slate-400 transition hover:text-[#22D3EE]">{link.label}</a>
+                  ) : (
+                    <button type="button" onClick={() => navigate(link.path)} className="text-slate-400 transition hover:text-[#22D3EE]">{link.label}</button>
+                  )}
                 </li>
               ))}
-              <li className="pt-2">
-                <button
-                  type="button"
-                  onClick={onOpenSqlModal}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-700 hover:text-blue-600 shadow-2xs transition-colors"
-                >
-                  <Terminal className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Supabase SQL Script</span>
-                </button>
+              <li>
+                <button type="button" onClick={() => navigate('/about')} className="text-slate-400 transition hover:text-[#22D3EE]">About Youth Forge</button>
               </li>
             </ul>
+            <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              Access-controlled database (RLS). Roles are assigned server-side; your data is never sold.
+            </p>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <span>© {new Date().getFullYear()} {SITE_CONFIG.legalName}. All rights reserved.</span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-slate-500">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>{SITE_CONFIG.badges.dpdpNotice}</span>
-            </span>
-            <span className="flex items-center gap-1 text-slate-400">
-              Made with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 mx-0.5" /> for Indian Tech Campuses
-            </span>
-          </div>
+        <div className="flex flex-col items-center justify-between gap-3 py-7 text-[12px] text-slate-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} {SITE_CONFIG.parent} — {SITE_CONFIG.name}. All rights reserved.</p>
+          <p>{SITE_CONFIG.parentTagline}</p>
         </div>
       </div>
     </footer>

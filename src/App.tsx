@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { ShieldAlert, DatabaseZap } from 'lucide-react';
 import {
   UserAccount,
   UserProfile,
@@ -15,22 +15,38 @@ import {
   ApplicationStatus,
   ModerationAuditLog,
   DataDeletionRequest,
+  BusinessInquiry,
+  EcosystemData,
+  EMPTY_ECOSYSTEM,
+  ProjectStage,
 } from './types';
+import { generateUuid } from './utils/storage';
+import { isSupabaseConfigured, supabase, fetchUserRoleFromDatabase } from './lib/supabase';
 import {
-  INITIAL_ACCOUNTS,
-  INITIAL_PROFILES,
-  INITIAL_ORGANIZATIONS,
-  INITIAL_OPPORTUNITIES,
-  INITIAL_APPLICATIONS,
-  INITIAL_SAVED_OPPORTUNITIES,
-  INITIAL_REPORTED_LISTINGS,
-  INITIAL_PARTNERSHIP_INQUIRIES,
-  INITIAL_CONTACT_MESSAGES,
-  INITIAL_AUDIT_LOGS,
-  INITIAL_DELETION_REQUESTS,
-} from './data/mockData';
-import { safeGetStorage, safeSetStorage, generateUuid } from './utils/storage';
-import { isSupabaseConfigured, supabase, logModerationAudit } from './lib/supabase';
+  fetchCoreData,
+  fetchEcosystemData,
+  saveOpportunity as repoSaveOpportunity,
+  deleteOpportunity as repoDeleteOpportunity,
+  patchOpportunity,
+  toggleSaved as repoToggleSaved,
+  submitApplication as repoSubmitApplication,
+  patchApplicationStatus,
+  upsertProfile,
+  submitReport as repoSubmitReport,
+  resolveReportRow,
+  setOrganizationVerified,
+  insertContactMessage,
+  insertPartnershipInquiry,
+  insertBusinessInquiry,
+  requestDataDeletion as repoRequestDeletion,
+  setDeletionStatus,
+  insertAudit,
+  setProjectStage as repoSetProjectStage,
+  convertInquiryToProject,
+  patchTaskStatus,
+  addSubmission,
+  mapClientProject,
+} from './lib/repository';
 
 // Common Components
 import { Navbar } from './components/common/Navbar';
@@ -56,220 +72,204 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AuthPage } from './pages/AuthPage';
 import { PolicyPage } from './pages/PolicyPage';
-
-const STORAGE_PREFIX = 'campuslaunch_v4_clean_';
+import { ServicesPage } from './pages/ServicesPage';
+import { ClientDashboard } from './pages/ClientDashboard';
+import { ProjectWorkspace } from './pages/ProjectWorkspace';
 
 export default function App() {
-  // Navigation State
-  const [currentRoute, setCurrentRoute] = useState<string>('/');
-
-  // Database Collections with LocalStorage Persistence
-  const [accounts, setAccounts] = useState<UserAccount[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'accounts', INITIAL_ACCOUNTS)
-  );
-  const [profiles, setProfiles] = useState<UserProfile[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'profiles', INITIAL_PROFILES)
-  );
-  const [organizations, setOrganizations] = useState<Organization[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'organizations', INITIAL_ORGANIZATIONS)
-  );
-  const [opportunities, setOpportunities] = useState<Opportunity[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'opportunities', INITIAL_OPPORTUNITIES)
-  );
-  const [applications, setApplications] = useState<Application[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'applications', INITIAL_APPLICATIONS)
-  );
-  const [savedOpportunities, setSavedOpportunities] = useState<SavedOpportunity[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'saved_opportunities', INITIAL_SAVED_OPPORTUNITIES)
-  );
-  const [reportedListings, setReportedListings] = useState<ReportedListing[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'reported_listings', INITIAL_REPORTED_LISTINGS)
-  );
-  const [partnershipInquiries, setPartnershipInquiries] = useState<PartnershipInquiry[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'partnership_inquiries', INITIAL_PARTNERSHIP_INQUIRIES)
-  );
-  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'contact_messages', INITIAL_CONTACT_MESSAGES)
-  );
-  const [auditLogs, setAuditLogs] = useState<ModerationAuditLog[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'audit_logs', INITIAL_AUDIT_LOGS)
-  );
-  const [deletionRequests, setDeletionRequests] = useState<DataDeletionRequest[]>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'deletion_requests', INITIAL_DELETION_REQUESTS)
+  const [currentRoute, setCurrentRoute] = useState<string>(
+    () => window.location.pathname + window.location.search
   );
 
-  // Active Session State (Defaults to null - unauthenticated guest)
-  const [activeAccountId, setActiveAccountId] = useState<string | null>(() =>
-    safeGetStorage(STORAGE_PREFIX + 'active_account_id', null)
-  );
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [dataLoading, setDataLoading] = useState<boolean>(isSupabaseConfigured);
 
-  // Sync Supabase Auth session on mount
-  useEffect(() => {
-    if (isSupabaseConfigured && supabase) {
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session?.user) {
-          const userAccount: UserAccount = {
-            id: session.user.id,
-            name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-            email: session.user.email || '',
-            role: (session.user.user_metadata?.role as UserRole) || 'student',
-            createdAt: session.user.created_at,
-          };
-          setAccounts((prev) => {
-            if (prev.some((a) => a.id === userAccount.id)) return prev;
-            return [...prev, userAccount];
-          });
-          setActiveAccountId(userAccount.id);
-        }
-      });
+  const [profiles, setProfiles] = useState<UserProfile[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [savedOpportunities, setSavedOpportunities] = useState<SavedOpportunity[]>([]);
+  const [reportedListings, setReportedListings] = useState<ReportedListing[]>([]);
+  const [partnershipInquiries, setPartnershipInquiries] = useState<PartnershipInquiry[]>([]);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [auditLogs, setAuditLogs] = useState<ModerationAuditLog[]>([]);
+  const [deletionRequests, setDeletionRequests] = useState<DataDeletionRequest[]>([]);
+  const [ecosystem, setEcosystem] = useState<EcosystemData>(EMPTY_ECOSYSTEM);
 
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) {
-          const userAccount: UserAccount = {
-            id: session.user.id,
-            name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-            email: session.user.email || '',
-            role: (session.user.user_metadata?.role as UserRole) || 'student',
-            createdAt: session.user.created_at,
-          };
-          setAccounts((prev) => {
-            const idx = prev.findIndex((a) => a.id === userAccount.id);
-            if (idx >= 0) {
-              const copy = [...prev];
-              copy[idx] = userAccount;
-              return copy;
-            }
-            return [...prev, userAccount];
-          });
-          setActiveAccountId(userAccount.id);
-        } else {
-          setActiveAccountId(null);
-        }
-      });
-
-      return () => {
-        subscription.unsubscribe();
-      };
-    }
-  }, []);
-
-  // UI Modals & Notifications
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
   const [applyModalOpp, setApplyModalOpp] = useState<Opportunity | null>(null);
   const [externalRedirectOpp, setExternalRedirectOpp] = useState<Opportunity | null>(null);
   const [reportModalOpp, setReportModalOpp] = useState<Opportunity | null>(null);
   const [sqlModalOpen, setSqlModalOpen] = useState(false);
 
-  // Sync state to LocalStorage
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'accounts', accounts);
-  }, [accounts]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'profiles', profiles);
-  }, [profiles]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'organizations', organizations);
-  }, [organizations]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'opportunities', opportunities);
-  }, [opportunities]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'applications', applications);
-  }, [applications]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'saved_opportunities', savedOpportunities);
-  }, [savedOpportunities]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'reported_listings', reportedListings);
-  }, [reportedListings]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'partnership_inquiries', partnershipInquiries);
-  }, [partnershipInquiries]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'contact_messages', contactMessages);
-  }, [contactMessages]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'audit_logs', auditLogs);
-  }, [auditLogs]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'deletion_requests', deletionRequests);
-  }, [deletionRequests]);
-  useEffect(() => {
-    safeSetStorage(STORAGE_PREFIX + 'active_account_id', activeAccountId);
-  }, [activeAccountId]);
-
-  // Toast Notification Trigger
-  const notify = (message: string, type: 'success' | 'info' | 'error' | 'warning' = 'success') => {
-    const id = generateUuid();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4500);
-  };
-
-  const dismissToast = (id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  // Navigation Handler
-  const navigate = (path: string) => {
-    setCurrentRoute(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Current Session User & Profile
-  const currentUser = useMemo(
-    () => accounts.find((a) => a.id === activeAccountId) || null,
-    [accounts, activeAccountId]
+  const notify = useCallback(
+    (message: string, type: 'success' | 'info' | 'error' | 'warning' = 'success') => {
+      const id = generateUuid();
+      setToasts((prev) => [...prev, { id, message, type }]);
+      setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 5000);
+    },
+    []
   );
+
+  const dismissToast = (id: string) => setToasts((prev) => prev.filter((t) => t.id !== id));
+
+  const navigate = useCallback((path: string) => {
+    setCurrentRoute(path);
+    const here = window.location.pathname + window.location.search + window.location.hash;
+    if (here !== path) {
+      window.history.pushState({}, '', path);
+    }
+    const hashIdx = path.indexOf('#');
+    if (hashIdx >= 0) {
+      const id = path.slice(hashIdx + 1).split('?')[0];
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setCurrentRoute(window.location.pathname + window.location.search);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  /* ----------------------------- data loading ----------------------------- */
+
+  const reload = useCallback(async (userId: string | null) => {
+    if (!supabase) return;
+    setDataLoading(true);
+    try {
+      const core = await fetchCoreData(userId);
+      setOpportunities(core.opportunities);
+      setOrganizations(core.organizations);
+      setApplications(core.applications);
+      setSavedOpportunities(core.savedOpportunities);
+      setReportedListings(core.reportedListings);
+      setPartnershipInquiries(core.partnershipInquiries);
+      setContactMessages(core.contactMessages);
+      setAuditLogs(core.auditLogs);
+      setDeletionRequests(core.deletionRequests);
+      setProfiles(core.ownProfile ? [core.ownProfile] : []);
+      if (core.ownProfile) {
+        setCurrentUser((prev) =>
+          prev && prev.id === core.ownProfile!.id ? { ...prev, name: core.ownProfile!.fullName || prev.name } : prev
+        );
+      }
+    } catch (err) {
+      console.error('[CampusLaunch] Failed to load data:', err);
+    }
+    try {
+      setEcosystem(await fetchEcosystemData());
+    } catch {
+      setEcosystem(EMPTY_ECOSYSTEM);
+    }
+    setDataLoading(false);
+  }, []);
+
+  /* ------------------------------- auth ------------------------------- */
+  // Role is read ONLY from public.user_roles (server-enforced). User
+  // metadata is never trusted for authorization — display name only.
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      setDataLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const syncUser = async (user: { id: string; email?: string; user_metadata?: Record<string, unknown>; created_at: string }) => {
+      const dbRole = await fetchUserRoleFromDatabase(user.id);
+      if (cancelled) return;
+      const role: UserRole = dbRole || 'student';
+      setCurrentUser({
+        id: user.id,
+        name: (typeof user.user_metadata?.full_name === 'string' && user.user_metadata.full_name) || user.email?.split('@')[0] || 'User',
+        email: user.email || '',
+        role,
+        createdAt: user.created_at,
+      });
+      setAuthLoading(false);
+      reload(user.id);
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) void syncUser(session.user);
+      else {
+        setAuthLoading(false);
+        reload(null);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) void syncUser(session.user);
+      else if (!cancelled) {
+        setCurrentUser(null);
+        setAuthLoading(false);
+        reload(null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, [reload]);
+
   const currentProfile = useMemo(
-    () => profiles.find((p) => p.id === activeAccountId) || null,
-    [profiles, activeAccountId]
+    () => profiles.find((p) => p.id === currentUser?.id) || null,
+    [profiles, currentUser]
   );
   const currentRole = currentUser?.role || null;
 
-  // Saved Opportunities IDs for current user
   const savedOpportunityIds = useMemo(() => {
     if (!currentUser) return [];
-    return savedOpportunities
-      .filter((s) => s.userId === currentUser.id)
-      .map((s) => s.opportunityId);
+    return savedOpportunities.filter((s) => s.userId === currentUser.id).map((s) => s.opportunityId);
   }, [savedOpportunities, currentUser]);
 
-  // Applications for current user
   const userApplications = useMemo(() => {
     if (!currentUser) return [];
     return applications.filter((a) => a.studentId === currentUser.id);
   }, [applications, currentUser]);
 
-  // Bookmark / Save Handler
-  const handleToggleSave = (opp: Opportunity) => {
+  const errMsg = (err: unknown, fallback: string) =>
+    err instanceof Error ? err.message : fallback;
+
+  /* ------------------------------ handlers ------------------------------ */
+
+  const handleToggleSave = async (opp: Opportunity) => {
     if (!currentUser) {
       notify('Please sign in to save opportunities to your dashboard.', 'info');
       navigate('/login');
       return;
     }
-    const existing = savedOpportunities.find(
-      (s) => s.userId === currentUser.id && s.opportunityId === opp.id
-    );
-    if (existing) {
-      setSavedOpportunities((prev) => prev.filter((s) => s.id !== existing.id));
-      notify(`Removed "${opp.title}" from Saved Opportunities.`, 'info');
-    } else {
-      const newSaved: SavedOpportunity = {
-        id: `save-${Date.now()}`,
-        userId: currentUser.id,
-        opportunityId: opp.id,
-        createdAt: new Date().toISOString(),
-      };
-      setSavedOpportunities((prev) => [...prev, newSaved]);
-      notify(`Saved "${opp.title}" to your dashboard!`, 'success');
+    const currently = savedOpportunities.some((s) => s.userId === currentUser.id && s.opportunityId === opp.id);
+    try {
+      const row = await repoToggleSaved(currentUser.id, opp.id, currently);
+      if (currently) {
+        setSavedOpportunities((prev) => prev.filter((s) => !(s.userId === currentUser!.id && s.opportunityId === opp.id)));
+        notify(`Removed "${opp.title}" from Saved Opportunities.`, 'info');
+      } else {
+        setSavedOpportunities((prev) => [
+          ...prev,
+          { id: (row as { id: string }).id, userId: currentUser.id, opportunityId: opp.id, createdAt: new Date().toISOString() },
+        ]);
+        notify(`Saved "${opp.title}" to your dashboard!`, 'success');
+      }
+    } catch (err) {
+      notify(errMsg(err, 'Could not update saved opportunities.'), 'error');
     }
   };
 
-  // Initiate Apply
   const handleInitiateApply = (opp: Opportunity) => {
     if (opp.applicationType === 'external') {
       setExternalRedirectOpp(opp);
@@ -290,323 +290,372 @@ export default function App() {
     setApplyModalOpp(opp);
   };
 
-  // Submit Internal Application
-  const handleSubmitInternalApplication = (data: {
+  const handleSubmitInternalApplication = async (data: {
     coverLetter: string;
     resumeReference: string;
     portfolioUrl: string;
     applicantConsent: boolean;
   }) => {
     if (!applyModalOpp || !currentUser) return;
-
-    const newApp: Application = {
-      id: `app-${Date.now()}`,
-      opportunityId: applyModalOpp.id,
-      studentId: currentUser.id,
-      studentName: currentProfile?.fullName || currentUser.name,
-      studentEmail: currentUser.email,
-      studentCollege: currentProfile?.college || 'Engineering Institute',
-      studentGraduationYear: currentProfile?.graduationYear || 2026,
-      studentSkills: currentProfile?.skills || ['React', 'TypeScript'],
-      coverLetter: data.coverLetter,
-      resumeReference: data.resumeReference,
-      portfolioUrl: data.portfolioUrl,
-      applicantConsent: data.applicantConsent,
-      status: 'Submitted',
-      submittedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    setApplications((prev) => [newApp, ...prev]);
-    setApplyModalOpp(null);
-    notify(`Application for "${applyModalOpp.title}" submitted successfully!`, 'success');
+    try {
+      await repoSubmitApplication({
+        opportunityId: applyModalOpp.id,
+        studentId: currentUser.id,
+        coverLetter: data.coverLetter,
+        resumeReference: data.resumeReference,
+        portfolioUrl: data.portfolioUrl,
+        consent: data.applicantConsent,
+      });
+      setApplyModalOpp(null);
+      notify(`Application for "${applyModalOpp.title}" submitted successfully!`, 'success');
+      await reload(currentUser.id);
+    } catch (err) {
+      notify(errMsg(err, 'Could not submit your application.'), 'error');
+    }
   };
 
-  // Withdraw Application
-  const handleWithdrawApplication = (applicationId: string) => {
-    setApplications((prev) =>
-      prev.map((a) => (a.id === applicationId ? { ...a, status: 'Withdrawn' as ApplicationStatus } : a))
-    );
-    notify('Application withdrawn.', 'info');
+  const handleWithdrawApplication = async (applicationId: string) => {
+    try {
+      await patchApplicationStatus(applicationId, 'Withdrawn');
+      setApplications((prev) => prev.map((a) => (a.id === applicationId ? { ...a, status: 'Withdrawn' as ApplicationStatus } : a)));
+      notify('Application withdrawn.', 'info');
+    } catch (err) {
+      notify(errMsg(err, 'Could not withdraw the application.'), 'error');
+    }
   };
 
-  // Save / Update Opportunity
-  const handleSaveOpportunity = (opp: Opportunity) => {
-    setOpportunities((prev) => {
-      const idx = prev.findIndex((o) => o.id === opp.id);
-      if (idx >= 0) {
-        const copy = [...prev];
-        copy[idx] = opp;
-        return copy;
-      }
-      return [opp, ...prev];
-    });
+  const handleSaveOpportunity = async (opp: Opportunity) => {
+    if (!currentUser) throw new Error('Sign in required.');
+    try {
+      const saved = await repoSaveOpportunity(opp, currentUser.id);
+      setOpportunities((prev) => {
+        const idx = prev.findIndex((o) => o.id === saved.id);
+        if (idx >= 0) {
+          const copy = [...prev];
+          copy[idx] = saved;
+          return copy;
+        }
+        return [saved, ...prev];
+      });
+    } catch (err) {
+      notify(errMsg(err, 'Could not save the opportunity.'), 'error');
+      throw err;
+    }
   };
 
-  // Delete Opportunity
-  const handleDeleteOpportunity = (oppId: string) => {
-    setOpportunities((prev) => prev.filter((o) => o.id !== oppId));
+  const handleDeleteOpportunity = async (oppId: string) => {
+    try {
+      await repoDeleteOpportunity(oppId);
+      setOpportunities((prev) => prev.filter((o) => o.id !== oppId));
+      notify('Opportunity deleted.', 'info');
+    } catch (err) {
+      notify(errMsg(err, 'Could not delete the opportunity.'), 'error');
+    }
   };
 
-  // Update Application Status (for Organizers & Admins)
-  const handleUpdateApplicationStatus = (appId: string, newStatus: ApplicationStatus) => {
-    setApplications((prev) =>
-      prev.map((a) => (a.id === appId ? { ...a, status: newStatus, updatedAt: new Date().toISOString() } : a))
-    );
+  const handleUpdateApplicationStatus = async (appId: string, newStatus: ApplicationStatus) => {
+    try {
+      await patchApplicationStatus(appId, newStatus);
+      setApplications((prev) => prev.map((a) => (a.id === appId ? { ...a, status: newStatus, updatedAt: new Date().toISOString() } : a)));
+    } catch (err) {
+      notify(errMsg(err, 'Could not update the application status.'), 'error');
+    }
   };
 
-  // Moderation Handlers (Admins) with Audit Logging
-  const handleApproveOpportunity = (oppId: string, notes?: string) => {
+  const audit = (action: string, targetId: string, targetTitle: string, targetType: string, notes?: string) => {
+    if (!currentUser) return;
+    void insertAudit({ adminId: currentUser.id, adminName: currentUser.name, action, targetId, targetTitle, targetType, notes });
+  };
+
+  const handleApproveOpportunity = async (oppId: string, notes?: string) => {
     const opp = opportunities.find((o) => o.id === oppId);
-    setOpportunities((prev) =>
-      prev.map((o) =>
-        o.id === oppId
-          ? {
-              ...o,
-              approvalStatus: 'approved',
-              publicationStatus: 'published',
-              organizerVerified: true,
-              lastVerifiedAt: new Date().toISOString(),
-              verifiedBy: currentUser?.id,
-              verificationNotes: notes || 'Approved by administrator.',
-            }
-          : o
-      )
-    );
-
-    const auditEntry: ModerationAuditLog = {
-      id: `audit-${Date.now()}`,
-      adminId: currentUser?.id || 'admin',
-      adminName: currentUser?.name || 'Administrator',
-      action: 'approve_opp',
-      targetId: oppId,
-      targetTitle: opp?.title || 'Opportunity',
-      targetType: 'opportunity',
-      notes,
-      createdAt: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [auditEntry, ...prev]);
-    logModerationAudit(auditEntry.adminId, auditEntry.adminName, auditEntry.action, auditEntry.targetId, auditEntry.targetType, notes);
+    try {
+      await patchOpportunity(oppId, {
+        approval_status: 'approved',
+        publication_status: 'published',
+        organizer_verified: true,
+        last_verified_at: new Date().toISOString(),
+        verified_by: currentUser?.id || null,
+        verification_notes: notes || 'Approved by administrator.',
+      });
+      setOpportunities((prev) =>
+        prev.map((o) => (o.id === oppId ? { ...o, approvalStatus: 'approved', publicationStatus: 'published', organizerVerified: true } : o))
+      );
+      audit('approve_opp', oppId, opp?.title || 'Opportunity', 'opportunity', notes);
+      notify('Opportunity approved and published.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not approve the opportunity.'), 'error');
+    }
   };
 
-  const handleRejectOpportunity = (oppId: string, notes?: string) => {
+  const handleRejectOpportunity = async (oppId: string, notes?: string) => {
     const opp = opportunities.find((o) => o.id === oppId);
-    setOpportunities((prev) =>
-      prev.map((o) => (o.id === oppId ? { ...o, approvalStatus: 'rejected' } : o))
-    );
-
-    const auditEntry: ModerationAuditLog = {
-      id: `audit-${Date.now()}`,
-      adminId: currentUser?.id || 'admin',
-      adminName: currentUser?.name || 'Administrator',
-      action: 'reject_opp',
-      targetId: oppId,
-      targetTitle: opp?.title || 'Opportunity',
-      targetType: 'opportunity',
-      notes,
-      createdAt: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [auditEntry, ...prev]);
+    try {
+      await patchOpportunity(oppId, { approval_status: 'rejected', verification_notes: notes || null });
+      setOpportunities((prev) => prev.map((o) => (o.id === oppId ? { ...o, approvalStatus: 'rejected' } : o)));
+      audit('reject_opp', oppId, opp?.title || 'Opportunity', 'opportunity', notes);
+      notify('Opportunity rejected.', 'info');
+    } catch (err) {
+      notify(errMsg(err, 'Could not reject the opportunity.'), 'error');
+    }
   };
 
-  const handleToggleFeatureOpportunity = (oppId: string) => {
+  const handleToggleFeatureOpportunity = async (oppId: string) => {
     const opp = opportunities.find((o) => o.id === oppId);
-    const newFeatured = !opp?.featuredStatus;
-    setOpportunities((prev) =>
-      prev.map((o) => (o.id === oppId ? { ...o, featuredStatus: newFeatured } : o))
-    );
-
-    const auditEntry: ModerationAuditLog = {
-      id: `audit-${Date.now()}`,
-      adminId: currentUser?.id || 'admin',
-      adminName: currentUser?.name || 'Administrator',
-      action: newFeatured ? 'feature_opp' : 'unfeature_opp',
-      targetId: oppId,
-      targetTitle: opp?.title || 'Opportunity',
-      targetType: 'opportunity',
-      createdAt: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [auditEntry, ...prev]);
+    const next = !opp?.featuredStatus;
+    try {
+      await patchOpportunity(oppId, { featured_status: next });
+      setOpportunities((prev) => prev.map((o) => (o.id === oppId ? { ...o, featuredStatus: next } : o)));
+      audit(next ? 'feature_opp' : 'unfeature_opp', oppId, opp?.title || 'Opportunity', 'opportunity');
+    } catch (err) {
+      notify(errMsg(err, 'Could not update featured status.'), 'error');
+    }
   };
 
-  const handleVerifyOrganization = (orgId: string) => {
+  const handleVerifyOrganization = async (orgId: string) => {
     const org = organizations.find((o) => o.id === orgId);
-    const newStatus = org?.verificationStatus === 'verified' ? 'pending' : 'verified';
-    setOrganizations((prev) =>
-      prev.map((o) =>
-        o.id === orgId
-          ? {
-              ...o,
-              verificationStatus: newStatus,
-              verifiedAt: newStatus === 'verified' ? new Date().toISOString() : undefined,
-              verifiedBy: newStatus === 'verified' ? currentUser?.id : undefined,
-            }
-          : o
-      )
-    );
-
-    const auditEntry: ModerationAuditLog = {
-      id: `audit-${Date.now()}`,
-      adminId: currentUser?.id || 'admin',
-      adminName: currentUser?.name || 'Administrator',
-      action: newStatus === 'verified' ? 'verify_org' : 'revoke_org',
-      targetId: orgId,
-      targetTitle: org?.name || 'Organization',
-      targetType: 'organization',
-      createdAt: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [auditEntry, ...prev]);
+    const verified = org?.verificationStatus !== 'verified';
+    try {
+      await setOrganizationVerified(orgId, verified, currentUser?.id || '');
+      setOrganizations((prev) =>
+        prev.map((o) => (o.id === orgId ? { ...o, verificationStatus: verified ? 'verified' : 'pending' } : o))
+      );
+      audit(verified ? 'verify_org' : 'revoke_org', orgId, org?.name || 'Organization', 'organization');
+      notify(verified ? 'Organization verified.' : 'Organization verification revoked.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not update organization verification.'), 'error');
+    }
   };
 
-  // Resolve Student Report
-  const handleResolveReport = (reportId: string, action: 'dismiss' | 'suspend', notes?: string) => {
+  const handleResolveReport = async (reportId: string, action: 'dismiss' | 'suspend', notes?: string) => {
     const report = reportedListings.find((r) => r.id === reportId);
     if (!report) return;
-
-    if (action === 'suspend') {
-      setOpportunities((prev) =>
-        prev.map((o) => (o.id === report.opportunityId ? { ...o, approvalStatus: 'suspended' } : o))
-      );
-    }
-    setReportedListings((prev) =>
-      prev.map((r) =>
-        r.id === reportId
-          ? {
-              ...r,
-              status: action === 'dismiss' ? 'dismissed' : 'resolved',
-              moderatorNotes: notes,
-              resolvedAt: new Date().toISOString(),
-            }
-          : r
-      )
-    );
-
-    const auditEntry: ModerationAuditLog = {
-      id: `audit-${Date.now()}`,
-      adminId: currentUser?.id || 'admin',
-      adminName: currentUser?.name || 'Administrator',
-      action: 'resolve_report',
-      targetId: reportId,
-      targetTitle: `Report on ${report.opportunityTitle}`,
-      targetType: 'report',
-      notes: `${action.toUpperCase()}: ${notes || 'No notes'}`,
-      createdAt: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [auditEntry, ...prev]);
-  };
-
-  // Data Deletion Workflow (DPDP Act 2023)
-  const handleRequestDataDeletion = (reason: string) => {
-    if (!currentUser) return;
-    const req: DataDeletionRequest = {
-      id: `del-${Date.now()}`,
-      userId: currentUser.id,
-      userEmail: currentUser.email,
-      userName: currentUser.name,
-      reason,
-      status: 'pending',
-      requestedAt: new Date().toISOString(),
-    };
-    setDeletionRequests((prev) => [req, ...prev]);
-  };
-
-  const handleProcessDeletionRequest = (requestId: string) => {
-    const req = deletionRequests.find((d) => d.id === requestId);
-    if (!req) return;
-
-    // Erase user profile & applications
-    setProfiles((prev) => prev.filter((p) => p.id !== req.userId));
-    setApplications((prev) => prev.filter((a) => a.studentId !== req.userId));
-    setSavedOpportunities((prev) => prev.filter((s) => s.userId !== req.userId));
-    setAccounts((prev) => prev.filter((a) => a.id !== req.userId));
-    setDeletionRequests((prev) =>
-      prev.map((d) => (d.id === requestId ? { ...d, status: 'completed' as const } : d))
-    );
-
-    if (activeAccountId === req.userId) {
-      setActiveAccountId(null);
-      navigate('/');
-    }
-  };
-
-  // Submit Report Modal
-  const handleSubmitReport = (data: { category: any; details: string; email: string }) => {
-    if (!reportModalOpp) return;
-    const newReport: ReportedListing = {
-      id: `rep-${Date.now()}`,
-      opportunityId: reportModalOpp.id,
-      opportunityTitle: reportModalOpp.title,
-      reportedByUserId: currentUser?.id || 'guest',
-      reporterEmail: data.email,
-      category: data.category,
-      details: data.details,
-      status: 'new',
-      createdAt: new Date().toISOString(),
-    };
-    setReportedListings((prev) => [newReport, ...prev]);
-    setReportModalOpp(null);
-    notify('Thank you. Your report has been submitted to moderation.', 'info');
-  };
-
-  // Update Profile
-  const handleUpdateProfile = (updated: UserProfile) => {
-    setProfiles((prev) => {
-      const idx = prev.findIndex((p) => p.id === updated.id);
-      if (idx >= 0) {
-        const copy = [...prev];
-        copy[idx] = updated;
-        return copy;
+    try {
+      if (action === 'suspend') {
+        await patchOpportunity(report.opportunityId, { approval_status: 'suspended' });
+        setOpportunities((prev) => prev.map((o) => (o.id === report.opportunityId ? { ...o, approvalStatus: 'suspended' } : o)));
       }
-      return [...prev, updated];
-    });
-  };
-
-  // Auth Handlers
-  const handleLogin = (account: UserAccount) => {
-    if (!accounts.some((a) => a.id === account.id)) {
-      setAccounts((prev) => [...prev, account]);
+      await resolveReportRow(reportId, action === 'dismiss' ? 'dismissed' : 'resolved', notes, currentUser?.id);
+      setReportedListings((prev) =>
+        prev.map((r) => (r.id === reportId ? { ...r, status: action === 'dismiss' ? 'dismissed' : 'resolved', moderatorNotes: notes } : r))
+      );
+      audit('resolve_report', reportId, `Report on ${report.opportunityTitle}`, 'report', notes);
+      notify('Report resolved.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not resolve the report.'), 'error');
     }
-    setActiveAccountId(account.id);
   };
 
-  const handleSignup = (name: string, email: string, role: UserRole) => {
-    const id = `user-${Date.now()}`;
-    const newAcc: UserAccount = {
-      id,
-      name,
-      email,
-      role,
-      createdAt: new Date().toISOString(),
-    };
-    const newProf: UserProfile = {
-      id,
-      fullName: name,
-      college: '',
-      degree: '',
-      graduationYear: 2026,
-      bio: '',
-      skills: ['React', 'JavaScript'],
-      interests: ['Hackathons'],
-      consentGivenAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setAccounts((prev) => [...prev, newAcc]);
-    setProfiles((prev) => [...prev, newProf]);
-    setActiveAccountId(id);
+  const handleRequestDataDeletion = async (reason: string) => {
+    if (!currentUser) return;
+    try {
+      await repoRequestDeletion(currentUser.id, currentUser.email, reason);
+      notify('Your data-erasure request has been registered. An administrator will process it.', 'info');
+    } catch (err) {
+      notify(errMsg(err, 'Could not register the deletion request.'), 'error');
+    }
   };
 
-  const handleLogout = () => {
-    setActiveAccountId(null);
+  const handleProcessDeletionRequest = async (requestId: string) => {
+    try {
+      // A browser client (anon key) cannot delete Supabase Auth users by
+      // design. Mark processing; final erasure runs via the Auth Admin API
+      // with the service role on a server — never in frontend code.
+      await setDeletionStatus(requestId, 'processing');
+      setDeletionRequests((prev) => prev.map((d) => (d.id === requestId ? { ...d, status: 'processing' } : d)));
+      notify(
+        'Request marked as processing. Final account erasure must be completed server-side via the Supabase Auth Admin API.',
+        'warning'
+      );
+    } catch (err) {
+      notify(errMsg(err, 'Could not update the deletion request.'), 'error');
+    }
+  };
+
+  const handleSubmitReport = async (data: { category: ReportedListing['category']; details: string; email: string }) => {
+    if (!reportModalOpp) return;
+    try {
+      await repoSubmitReport({
+        opportunityId: reportModalOpp.id,
+        reportedBy: currentUser?.id || null,
+        email: data.email,
+        category: data.category,
+        details: data.details,
+      });
+      setReportModalOpp(null);
+      notify('Thank you. Your report has been submitted to moderation.', 'info');
+    } catch (err) {
+      notify(errMsg(err, 'Could not submit the report.'), 'error');
+    }
+  };
+
+  const handleUpdateProfile = async (updated: UserProfile) => {
+    try {
+      const saved = await upsertProfile(updated);
+      setProfiles((prev) => {
+        const idx = prev.findIndex((p) => p.id === saved.id);
+        if (idx >= 0) {
+          const copy = [...prev];
+          copy[idx] = saved;
+          return copy;
+        }
+        return [...prev, saved];
+      });
+      if (currentUser && saved.fullName) {
+        setCurrentUser({ ...currentUser, name: saved.fullName });
+      }
+    } catch (err) {
+      notify(errMsg(err, 'Could not update your profile.'), 'error');
+      throw err;
+    }
+  };
+
+  const handleAuthenticated = (account: UserAccount) => {
+    setCurrentUser(account);
+  };
+
+  const handleLogout = async () => {
+    if (supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        /* session state listener will clear the user */
+      }
+    }
+    setCurrentUser(null);
+    setEcosystem(EMPTY_ECOSYSTEM);
     notify('You have been signed out.');
     navigate('/');
   };
 
-  // Main Route Switcher
+  /* ------------------------- ecosystem handlers ------------------------- */
+
+  const handleSubmitBusinessInquiry = async (data: Omit<BusinessInquiry, 'id' | 'status' | 'createdAt'>) => {
+    try {
+      const row = await insertBusinessInquiry(data);
+      setEcosystem((prev) => ({ ...prev, businessInquiries: [{ ...data, id: (row as { id: string }).id, status: 'new', createdAt: new Date().toISOString() }, ...prev.businessInquiries] }));
+      notify('Project inquiry received. Youth Forge will review your requirements and respond by email — no payment is taken at this stage.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not submit the inquiry. The backend may not be configured yet.'), 'error');
+      throw err;
+    }
+  };
+
+  const handleUpdateProjectStage = async (projectId: string, stage: ProjectStage) => {
+    try {
+      await repoSetProjectStage(projectId, stage);
+      setEcosystem((prev) => ({
+        ...prev,
+        clientProjects: prev.clientProjects.map((p) => (p.id === projectId ? { ...p, stage } : p)),
+      }));
+      notify('Project stage updated.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not update the project stage.'), 'error');
+    }
+  };
+
+  const handleConvertInquiry = async (inquiry: BusinessInquiry) => {
+    try {
+      const row = await convertInquiryToProject(inquiry);
+      const project = mapClientProject(row as Record<string, unknown>);
+      setEcosystem((prev) => ({
+        ...prev,
+        businessInquiries: prev.businessInquiries.map((i) => (i.id === inquiry.id ? { ...i, status: 'converted' as const } : i)),
+        clientProjects: [project, ...prev.clientProjects],
+      }));
+      notify(`Client project created for ${inquiry.businessName}.`, 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not convert the inquiry.'), 'error');
+    }
+  };
+
+  const handleCompleteTask = async (taskId: string, status: 'in_progress' | 'in_review' | 'completed') => {
+    try {
+      await patchTaskStatus(taskId, status);
+      setEcosystem((prev) => ({
+        ...prev,
+        projectTasks: prev.projectTasks.map((t) => (t.id === taskId ? { ...t, status } : t)),
+      }));
+      notify('Task updated.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not update the task.'), 'error');
+    }
+  };
+
+  const handleSubmitWork = async (data: { projectId: string; taskId?: string | null; githubUrl: string; demoUrl?: string; notes?: string }) => {
+    if (!currentUser) return;
+    try {
+      const row = await addSubmission({ ...data, studentId: currentUser.id });
+      setEcosystem((prev) => ({ ...prev, submissions: [{ projectId: data.projectId, taskId: data.taskId || null, studentId: currentUser.id, githubUrl: data.githubUrl, demoUrl: data.demoUrl, notes: data.notes, reviewStatus: 'submitted' as const, createdAt: new Date().toISOString(), id: (row as unknown as { id: string }).id }, ...prev.submissions] }));
+      notify('Work submitted for mentor review.', 'success');
+      await reload(currentUser.id);
+    } catch (err) {
+      notify(errMsg(err, 'Could not submit your work.'), 'error');
+      throw err;
+    }
+  };
+
+  const handleSubmitContact = async (data: { name: string; email: string; subject: string; message: string }) => {
+    try {
+      await insertContactMessage(data);
+      setContactMessages((prev) => [{ ...data, id: generateUuid(), status: 'new' as const, createdAt: new Date().toISOString() }, ...prev]);
+    } catch (err) {
+      notify(errMsg(err, 'Could not send your message. The backend may not be configured yet.'), 'error');
+      throw err;
+    }
+  };
+
+  const handleSubmitPartnership = async (data: { name: string; organization: string; email: string; inquiryType: string; message: string }) => {
+    try {
+      await insertPartnershipInquiry(data);
+      setPartnershipInquiries((prev) => [{ ...data, id: generateUuid(), status: 'new' as const, createdAt: new Date().toISOString() }, ...prev]);
+      notify('Partnership inquiry received. We will get back to you.', 'success');
+    } catch (err) {
+      notify(errMsg(err, 'Could not submit the inquiry. The backend may not be configured yet.'), 'error');
+      throw err;
+    }
+  };
+
+  /* ------------------------------- routing ------------------------------- */
+
+  const noHash = currentRoute.split('#')[0];
+  const [pathPart, queryPart] = noHash.split('?');
+  const params = new URLSearchParams(queryPart || '');
+
+  const forbidden = (what: string) => (
+    <div className="max-w-md mx-auto py-24 text-center space-y-4 px-4">
+      <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <ShieldAlert className="w-7 h-7" />
+      </div>
+      <div className="space-y-1.5">
+        <h2 className="text-2xl font-black text-slate-900">403 — Restricted Area</h2>
+        <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+          {what} Privileges are assigned server-side and cannot be self-assigned.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => navigate('/')}
+        className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors"
+      >
+        Return to Home
+      </button>
+    </div>
+  );
+
+  const loading = (label: string) => (
+    <div className="max-w-md mx-auto py-24 text-center space-y-3 px-4" role="status">
+      <p className="text-sm font-bold text-slate-700">{label}</p>
+      <p className="text-xs text-slate-500">Loading from the database…</p>
+    </div>
+  );
+
   const renderContent = () => {
-    // Dynamic Opportunity Detail Routes
-    if (currentRoute.startsWith('/hackathons/')) {
-      const slug = currentRoute.replace('/hackathons/', '');
-      const opp = opportunities.find((o) => o.slug === slug && o.type === 'hackathon');
+    const slugMatch = pathPart.match(/^\/(hackathons|internships)\/(.+)$/);
+    if (slugMatch) {
+      const type = slugMatch[1];
+      const slug = decodeURIComponent(slugMatch[2]);
+      const opp = opportunities.find((o) => o.slug === slug && o.type === (type === 'hackathons' ? 'hackathon' : 'internship'));
       return (
         <OpportunityDetailPage
           opportunity={opp}
@@ -615,7 +664,7 @@ export default function App() {
           currentProfile={currentProfile}
           userApplications={userApplications}
           isSaved={opp ? savedOpportunityIds.includes(opp.id) : false}
-          onToggleSave={() => opp && handleToggleSave(opp)}
+          onToggleSave={() => opp && void handleToggleSave(opp)}
           onInitiateApply={handleInitiateApply}
           onOpenReportModal={(o) => setReportModalOpp(o)}
           notify={notify}
@@ -623,35 +672,18 @@ export default function App() {
       );
     }
 
-    if (currentRoute.startsWith('/internships/')) {
-      const slug = currentRoute.replace('/internships/', '');
-      const opp = opportunities.find((o) => o.slug === slug && o.type === 'internship');
-      return (
-        <OpportunityDetailPage
-          opportunity={opp}
-          navigate={navigate}
-          currentUser={currentUser}
-          currentProfile={currentProfile}
-          userApplications={userApplications}
-          isSaved={opp ? savedOpportunityIds.includes(opp.id) : false}
-          onToggleSave={() => opp && handleToggleSave(opp)}
-          onInitiateApply={handleInitiateApply}
-          onOpenReportModal={(o) => setReportModalOpp(o)}
-          notify={notify}
-        />
-      );
-    }
-
-    // Static Routes
-    switch (currentRoute) {
+    switch (pathPart) {
       case '/':
         return (
           <HomePage
             opportunities={opportunities}
             navigate={navigate}
             savedOpportunityIds={savedOpportunityIds}
-            onToggleSave={handleToggleSave}
+            onToggleSave={(o) => void handleToggleSave(o)}
             onInitiateApply={handleInitiateApply}
+            onSubmitContact={handleSubmitContact}
+            backendConfigured={isSupabaseConfigured}
+            loading={dataLoading}
           />
         );
 
@@ -662,8 +694,11 @@ export default function App() {
             opportunities={opportunities}
             navigate={navigate}
             savedOpportunityIds={savedOpportunityIds}
-            onToggleSave={handleToggleSave}
+            onToggleSave={(o) => void handleToggleSave(o)}
             onInitiateApply={handleInitiateApply}
+            initialQuery={params.get('q') || ''}
+            initialCategory={params.get('category') || ''}
+            initialMode={params.get('mode') || 'all'}
           />
         );
 
@@ -674,35 +709,71 @@ export default function App() {
             opportunities={opportunities}
             navigate={navigate}
             savedOpportunityIds={savedOpportunityIds}
-            onToggleSave={handleToggleSave}
+            onToggleSave={(o) => void handleToggleSave(o)}
             onInitiateApply={handleInitiateApply}
+            initialQuery={params.get('q') || ''}
+            initialCategory={params.get('category') || ''}
+            initialMode={params.get('mode') || 'all'}
           />
         );
+
+      case '/services':
+        return (
+          <ServicesPage
+            navigate={navigate}
+            currentUser={currentUser}
+            onSubmitInquiry={handleSubmitBusinessInquiry}
+            notify={notify}
+          />
+        );
+
+      case '/client': {
+        if (authLoading) return loading('Checking your session…');
+        if (!currentUser) return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
+        if (currentRole !== 'client' && currentRole !== 'admin') return forbidden('The client dashboard is for verified Youth Forge clients.');
+        return (
+          <ClientDashboard
+            currentUser={currentUser}
+            ecosystem={ecosystem}
+            navigate={navigate}
+            notify={notify}
+          />
+        );
+      }
+
+      case '/projects': {
+        if (authLoading) return loading('Checking your session…');
+        if (!currentUser) return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
+        return (
+          <ProjectWorkspace
+            currentUser={currentUser}
+            currentRole={currentRole}
+            ecosystem={ecosystem}
+            onCompleteTask={handleCompleteTask}
+            onSubmitWork={handleSubmitWork}
+            onUpdateProjectStage={handleUpdateProjectStage}
+            navigate={navigate}
+            notify={notify}
+            reload={() => reload(currentUser.id)}
+          />
+        );
+      }
 
       case '/dashboard':
       case '/dashboard/applications':
       case '/dashboard/saved':
       case '/dashboard/profile': {
+        if (authLoading) return loading('Checking your session…');
         if (!currentUser) {
-          return (
-            <AuthPage
-              initialMode="login"
-              navigate={navigate}
-              onLogin={handleLogin}
-              onSignup={handleSignup}
-              accounts={accounts}
-              notify={notify}
-            />
-          );
+          return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
         }
-        const initialTab = currentRoute.includes('applications')
+        const initialTab = pathPart.includes('applications')
           ? 'applications'
-          : currentRoute.includes('saved')
+          : pathPart.includes('saved')
           ? 'saved'
-          : currentRoute.includes('profile')
+          : pathPart.includes('profile')
           ? 'profile'
           : 'overview';
-
         return (
           <StudentDashboard
             initialTab={initialTab}
@@ -713,28 +784,20 @@ export default function App() {
             opportunities={opportunities}
             savedOpportunities={savedOpportunities}
             navigate={navigate}
-            onWithdrawApplication={handleWithdrawApplication}
-            onToggleSave={handleToggleSave}
+            onWithdrawApplication={(id) => void handleWithdrawApplication(id)}
+            onToggleSave={(o) => void handleToggleSave(o)}
             onInitiateApply={handleInitiateApply}
-            onRequestDataDeletion={handleRequestDataDeletion}
+            onRequestDataDeletion={(r) => void handleRequestDataDeletion(r)}
             notify={notify}
+            ecosystem={ecosystem}
           />
         );
       }
 
-      case '/organizer':
-        if (!currentUser) {
-          return (
-            <AuthPage
-              initialMode="login"
-              navigate={navigate}
-              onLogin={handleLogin}
-              onSignup={handleSignup}
-              accounts={accounts}
-              notify={notify}
-            />
-          );
-        }
+      case '/organizer': {
+        if (authLoading) return loading('Checking your session…');
+        if (!currentUser) return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
+        if (currentRole !== 'organizer' && currentRole !== 'admin') return forbidden('The organizer portal requires an organizer account assigned by an administrator.');
         return (
           <OrganizerPortal
             currentUser={currentUser}
@@ -743,35 +806,16 @@ export default function App() {
             applications={applications}
             navigate={navigate}
             onSaveOpportunity={handleSaveOpportunity}
-            onDeleteOpportunity={handleDeleteOpportunity}
-            onUpdateApplicationStatus={handleUpdateApplicationStatus}
+            onDeleteOpportunity={(id) => void handleDeleteOpportunity(id)}
+            onUpdateApplicationStatus={(id, s) => void handleUpdateApplicationStatus(id, s)}
             notify={notify}
           />
         );
+      }
 
-      case '/admin':
-        if (!currentUser || currentRole !== 'admin') {
-          return (
-            <div className="max-w-md mx-auto py-24 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto shadow-xs">
-                <ShieldAlert className="w-7 h-7" />
-              </div>
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-black text-slate-900">403 — Unauthorized Access</h2>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                  This administrative console is restricted to verified platform administrators. Administrative privileges cannot be self-assigned.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
-              >
-                Return to Home
-              </button>
-            </div>
-          );
-        }
+      case '/admin': {
+        if (authLoading) return loading('Checking your session…');
+        if (!currentUser || currentRole !== 'admin') return forbidden('This administrative console is restricted to verified platform administrators.');
         return (
           <AdminDashboard
             currentUser={currentUser}
@@ -783,78 +827,38 @@ export default function App() {
             contactMessages={contactMessages}
             auditLogs={auditLogs}
             deletionRequests={deletionRequests}
-            onApproveOpportunity={handleApproveOpportunity}
-            onRejectOpportunity={handleRejectOpportunity}
-            onToggleFeatureOpportunity={handleToggleFeatureOpportunity}
-            onVerifyOrganization={handleVerifyOrganization}
-            onResolveReport={handleResolveReport}
-            onProcessDeletionRequest={handleProcessDeletionRequest}
+            onApproveOpportunity={(id, n) => void handleApproveOpportunity(id, n)}
+            onRejectOpportunity={(id, n) => void handleRejectOpportunity(id, n)}
+            onToggleFeatureOpportunity={(id) => void handleToggleFeatureOpportunity(id)}
+            onVerifyOrganization={(id) => void handleVerifyOrganization(id)}
+            onResolveReport={(id, a, n) => void handleResolveReport(id, a, n)}
+            onProcessDeletionRequest={(id) => void handleProcessDeletionRequest(id)}
             notify={notify}
             onOpenSqlModal={() => setSqlModalOpen(true)}
+            ecosystem={ecosystem}
+            onUpdateProjectStage={handleUpdateProjectStage}
+            onConvertInquiry={(i) => void handleConvertInquiry(i)}
           />
         );
+      }
 
       case '/resources':
         return <ResourcesPage />;
 
       case '/organizations':
-        return (
-          <OrganizationsPage
-            onSubmitInquiry={(data) => {
-              const inq: PartnershipInquiry = {
-                id: `inq-${Date.now()}`,
-                ...data,
-                status: 'new',
-                createdAt: new Date().toISOString(),
-              };
-              setPartnershipInquiries((prev) => [inq, ...prev]);
-            }}
-            notify={notify}
-          />
-        );
+        return <OrganizationsPage onSubmitInquiry={(d) => handleSubmitPartnership(d)} notify={notify} />;
 
       case '/about':
-        return <AboutPage />;
+        return <AboutPage navigate={navigate} />;
 
       case '/contact':
-        return (
-          <ContactPage
-            onSubmitMessage={(data) => {
-              const msg: ContactMessage = {
-                id: `msg-${Date.now()}`,
-                ...data,
-                status: 'new',
-                createdAt: new Date().toISOString(),
-              };
-              setContactMessages((prev) => [msg, ...prev]);
-            }}
-            notify={notify}
-          />
-        );
+        return <ContactPage onSubmitMessage={handleSubmitContact} notify={notify} />;
 
       case '/login':
-        return (
-          <AuthPage
-            initialMode="login"
-            navigate={navigate}
-            onLogin={handleLogin}
-            onSignup={handleSignup}
-            accounts={accounts}
-            notify={notify}
-          />
-        );
+        return <AuthPage initialMode="login" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
 
       case '/signup':
-        return (
-          <AuthPage
-            initialMode="signup"
-            navigate={navigate}
-            onLogin={handleLogin}
-            onSignup={handleSignup}
-            accounts={accounts}
-            notify={notify}
-          />
-        );
+        return <AuthPage initialMode="signup" navigate={navigate} onAuthenticated={handleAuthenticated} notify={notify} />;
 
       case '/privacy':
         return <PolicyPage type="privacy" />;
@@ -864,13 +868,13 @@ export default function App() {
 
       default:
         return (
-          <div className="max-w-md mx-auto py-20 text-center space-y-4">
+          <div className="max-w-md mx-auto py-20 text-center space-y-4 px-4">
             <h2 className="text-2xl font-black text-slate-800">404 - Page Not Found</h2>
             <p className="text-xs text-slate-500">The requested route does not exist.</p>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="px-5 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl"
+              className="px-5 py-2.5 bg-[#8B5CF6] text-white font-bold text-xs rounded-xl"
             >
               Back to Home
             </button>
@@ -879,33 +883,46 @@ export default function App() {
     }
   };
 
+  const isDarkRoute = pathPart === '/' || pathPart === '/services' || pathPart === '/client' || pathPart === '/projects';
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-blue-600 selection:text-white">
-      {/* 1. Main Navigation Bar */}
+    <div
+      className={`min-h-screen flex flex-col font-sans selection:bg-[#8B5CF6] selection:text-white ${
+        isDarkRoute ? 'bg-[#080713] text-slate-100' : 'bg-slate-50 text-slate-900'
+      }`}
+    >
       <Navbar
-        currentRoute={currentRoute}
+        currentRoute={pathPart}
         navigate={navigate}
         currentUser={currentUser}
         currentRole={currentRole}
         savedCount={savedOpportunityIds.length}
         appliedCount={userApplications.length}
-        onLogout={handleLogout}
+        onLogout={() => void handleLogout()}
       />
 
-      {/* 3. Main Dynamic Content View */}
+      {!isSupabaseConfigured && (
+        <div className="bg-amber-500/10 border-b border-amber-400/30 text-amber-200 text-[11px] px-4 py-2 text-center flex items-center justify-center gap-2" role="status">
+          <DatabaseZap className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            Backend not connected: set <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+            <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>, then apply the migrations in{' '}
+            <code className="font-mono">supabase/migrations/</code>. Public pages still render; sign-in and submissions are disabled rather than faked locally.
+          </span>
+        </div>
+      )}
+
       <main className="flex-1">{renderContent()}</main>
 
-      {/* 4. Global Footer */}
       <Footer navigate={navigate} onOpenSqlModal={() => setSqlModalOpen(true)} />
 
-      {/* 5. Interactive Modals */}
       {applyModalOpp && currentUser && (
         <InternalApplicationModal
           opportunity={applyModalOpp}
           currentUser={currentUser}
           currentProfile={currentProfile}
           onClose={() => setApplyModalOpp(null)}
-          onSubmit={handleSubmitInternalApplication}
+          onSubmit={(d) => void handleSubmitInternalApplication(d)}
         />
       )}
 
@@ -927,13 +944,12 @@ export default function App() {
           opportunity={reportModalOpp}
           currentUser={currentUser}
           onClose={() => setReportModalOpp(null)}
-          onSubmitReport={handleSubmitReport}
+          onSubmitReport={(d) => void handleSubmitReport(d)}
         />
       )}
 
       {sqlModalOpen && <SqlMigrationModal onClose={() => setSqlModalOpen(false)} />}
 
-      {/* 6. Toast Notifications */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

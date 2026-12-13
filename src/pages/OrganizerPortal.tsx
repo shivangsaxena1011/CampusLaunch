@@ -42,7 +42,7 @@ interface OrganizerPortalProps {
   opportunities: Opportunity[];
   applications: Application[];
   navigate: (path: string) => void;
-  onSaveOpportunity: (opp: Opportunity) => void;
+  onSaveOpportunity: (opp: Opportunity) => Promise<void>;
   onDeleteOpportunity: (oppId: string) => void;
   onUpdateApplicationStatus: (appId: string, newStatus: ApplicationStatus) => void;
   notify: (msg: string, type?: 'success' | 'info' | 'error') => void;
@@ -81,6 +81,8 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
   const [formTeamSize, setFormTeamSize] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [formProblemStatement, setFormProblemStatement] = useState('');
+  const [formMentorship, setFormMentorship] = useState('');
+  const [formLearning, setFormLearning] = useState('');
   const [formEligibility, setFormEligibility] = useState('');
   const [formSkills, setFormSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
@@ -104,18 +106,20 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
     setFormTitle('');
     setFormType('hackathon');
     setFormCategory('Full Stack & Cloud');
-    setFormOrgName('DevHub India Community');
+    setFormOrgName('');
     setFormMode('online');
     setFormLocation('Online / Virtual');
     setFormAppType('internal');
     setFormExternalUrl('');
-    setFormDeadline('2026-11-20');
-    setFormCompensationType('prize');
-    setFormCompensationDetails('₹1,00,000 Prize Pool');
+    setFormDeadline(new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10));
+    setFormCompensationType('none');
+    setFormCompensationDetails('');
     setFormDuration('36 Hours');
     setFormTeamSize('2 - 4 Members');
     setFormDescription('');
     setFormProblemStatement('');
+    setFormMentorship('');
+    setFormLearning('');
     setFormEligibility('Open to all engineering college students.');
     setFormSkills(['React', 'Node.js', 'PostgreSQL']);
     setFormError(null);
@@ -139,6 +143,8 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
     setFormTeamSize(opp.teamSize || '');
     setFormDescription(opp.description);
     setFormProblemStatement(opp.problemStatement || '');
+    setFormMentorship(opp.mentorshipDetails || '');
+    setFormLearning(opp.learningOutcomes || '');
     setFormEligibility(opp.eligibility);
     setFormSkills(opp.skills);
     setFormError(null);
@@ -193,7 +199,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
     setPreviewOpp(oppToPreview);
   };
 
-  const handleSubmitOpportunity = (e: React.FormEvent) => {
+  const handleSubmitOpportunity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle.trim() || formTitle.trim().length < 5) {
       setFormError('Please enter a descriptive opportunity title (at least 5 characters).');
@@ -234,6 +240,8 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       compensationType: formCompensationType,
       compensationDetails: formCompensationDetails.trim(),
       problemStatement: formProblemStatement.trim(),
+      mentorshipDetails: formMentorship.trim() || undefined,
+      learningOutcomes: formLearning.trim() || undefined,
       publicationStatus: 'published',
       approvalStatus: 'approved',
       featuredStatus: false,
@@ -244,11 +252,15 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    onSaveOpportunity(opportunityData);
+    try {
+      await onSaveOpportunity(opportunityData);
+    } catch {
+      return; // App already surfaced the error
+    }
     notify(
       editingOppId
-        ? `Successfully updated "${formTitle}"!`
-        : `Successfully published "${formTitle}"!`,
+        ? `Updated "${formTitle}".`
+        : `Submitted "${formTitle}" for moderation. It becomes visible after an administrator approves it.`,
       'success'
     );
     setActiveTab('listings');
@@ -673,6 +685,35 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
               placeholder="Specify track themes (e.g. FinTech, Vernacular AI, Cloud Resiliency)..."
               className="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
             />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="org-mentorship" className="block text-xs font-bold text-slate-700 mb-1">
+                Mentorship (if any)
+              </label>
+              <textarea
+                id="org-mentorship"
+                rows={3}
+                value={formMentorship}
+                onChange={(e) => setFormMentorship(e.target.value)}
+                placeholder="e.g. Weekly mentor reviews, office hours, named industry mentor…"
+                className="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+            <div>
+              <label htmlFor="org-learning" className="block text-xs font-bold text-slate-700 mb-1">
+                Learning outcomes
+              </label>
+              <textarea
+                id="org-learning"
+                rows={3}
+                value={formLearning}
+                onChange={(e) => setFormLearning(e.target.value)}
+                placeholder="Skills and experience applicants will genuinely gain…"
+                className="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+              />
+            </div>
           </div>
 
           {/* Skill Tagging */}

@@ -1,96 +1,88 @@
-import React, { useState } from 'react';
-import { X, Terminal, Copy, Check, Database, ShieldCheck } from 'lucide-react';
-import { SUPABASE_MIGRATION_SQL } from '../../utils/storage';
+import React from 'react';
+import { X, Terminal, Database, ShieldCheck, ExternalLink } from 'lucide-react';
+import { SITE_CONFIG } from '../../config/branding';
 
 interface SqlMigrationModalProps {
   onClose: () => void;
 }
 
+const FILES = [
+  {
+    name: '20261024_production_schema.sql',
+    desc: 'Original CampusLaunch schema: user_roles, profiles, organizations, opportunities, applications, saved items, reports, audit logs, deletion requests, inquiries — with RLS.',
+  },
+  {
+    name: '20261213_youth_forge_ecosystem.sql',
+    desc: 'Youth Forge ecosystem upgrade: client/mentor roles, business inquiries, client projects, milestones, tasks, team members, submissions, deliverables, agreements, invoices, payment records, notifications, experience records; tightened profile/application policies; sign-up role provisioning trigger.',
+  },
+];
+
 export const SqlMigrationModal: React.FC<SqlMigrationModalProps> = ({ onClose }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(SUPABASE_MIGRATION_SQL);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-slate-900 text-slate-100 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-in fade-in duration-150" role="dialog" aria-modal="true" aria-label="Database migrations">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 text-slate-100 shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/90 p-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-              <Terminal className="w-5 h-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
+              <Terminal className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <span>Supabase / PostgreSQL Migration Script</span>
-                <span className="text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                  RLS Enforced
-                </span>
+              <h3 className="flex items-center gap-2 text-base font-bold">
+                Supabase migrations
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">Versioned in repo</span>
               </h3>
-              <p className="text-xs text-slate-400">
-                Normalized production schema ready to execute in Supabase SQL Editor
-              </p>
+              <p className="text-xs text-slate-400">Apply in filename order in the Supabase SQL Editor</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied SQL!' : 'Copy SQL Script'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              aria-label="Close SQL migration modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Content Box */}
-        <div className="p-6 overflow-y-auto space-y-4 font-mono text-xs">
-          <div className="p-3.5 bg-slate-950/80 border border-slate-800 rounded-2xl flex items-center gap-3 text-slate-300 font-sans text-xs">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-            <div>
-              <p className="font-bold text-white">Row-Level Security (RLS) Architecture</p>
-              <p className="text-slate-400 text-[11px] mt-0.5">
-                Tables: <code className="text-blue-400">user_roles</code>,{' '}
-                <code className="text-blue-400">profiles</code>,{' '}
-                <code className="text-blue-400">organizations</code>,{' '}
-                <code className="text-blue-400">opportunities</code>,{' '}
-                <code className="text-blue-400">applications</code>,{' '}
-                <code className="text-blue-400">saved_opportunities</code>,{' '}
-                <code className="text-blue-400">reported_listings</code>.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative">
-            <pre className="p-4 bg-slate-950 rounded-2xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed max-h-[50vh]">
-              {SUPABASE_MIGRATION_SQL}
-            </pre>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900 flex items-center justify-between text-xs text-slate-400 shrink-0">
-          <span>Target engine: PostgreSQL 15+ / Supabase Cloud</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white"
-          >
-            Done
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close migrations dialog">
+            <X className="h-5 w-5" />
           </button>
+        </div>
+
+        <div className="space-y-4 overflow-y-auto p-6 text-xs">
+          <div className="flex items-start gap-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+            <div>
+              <p className="font-bold text-white">Row-Level Security architecture</p>
+              <p className="mt-1 leading-relaxed text-slate-400">
+                Roles live in <code className="text-blue-400">user_roles</code> and are enforced by PostgreSQL policies:
+                students see only their own data, clients only their projects, organisers only their applicants,
+                and privileged actions are audit-logged. The frontend uses only the public anon key — never a service-role key.
+              </p>
+            </div>
+          </div>
+
+          {FILES.map((f) => (
+            <div key={f.name} className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <p className="flex items-center gap-2 font-mono text-[12px] font-bold text-slate-100">
+                <Database className="h-4 w-4 text-blue-400" />
+                supabase/migrations/{f.name}
+              </p>
+              <p className="mt-2 leading-relaxed text-slate-400">{f.desc}</p>
+            </div>
+          ))}
+
+          <p className="leading-relaxed text-slate-400">
+            Files live in the repository under <code className="text-blue-400">supabase/migrations/</code> — there is
+            intentionally no copy-paste SQL in the app, which could drift from the versioned schema.
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between border-t border-slate-800 p-4 text-xs text-slate-400">
+          <span>Target: PostgreSQL 15+ / Supabase</span>
+          <div className="flex gap-2">
+            <a
+              href={`${SITE_CONFIG.repoUrl}/tree/main/supabase/migrations`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-1.5 font-bold text-white hover:bg-blue-500"
+            >
+              View in GitHub <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <button type="button" onClick={onClose} className="rounded-xl bg-slate-800 px-4 py-1.5 font-semibold text-white hover:bg-slate-700">
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

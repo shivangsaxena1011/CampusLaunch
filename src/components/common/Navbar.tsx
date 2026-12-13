@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Rocket,
   Menu,
   X,
   User,
@@ -11,10 +10,13 @@ import {
   Bookmark,
   ChevronDown,
   ArrowRight,
+  FolderKanban,
+  LayoutDashboard,
 } from 'lucide-react';
 import { UserAccount, UserRole } from '../../types';
 import { SITE_CONFIG } from '../../config/branding';
 import { CampusLaunchLogo } from './CampusLaunchLogo';
+import { roleHome } from '../../utils/storage';
 
 interface NavbarProps {
   currentRoute: string;
@@ -44,347 +46,194 @@ export const Navbar: React.FC<NavbarProps> = ({
     setUserDropdownOpen(false);
   };
 
+  const roleLabel = currentRole ? currentRole[0].toUpperCase() + currentRole.slice(1) : 'Student';
+
+  const linkCls = (path: string) =>
+    `px-3.5 py-2 rounded-full text-sm font-medium transition-all ${
+      currentRoute === path || (path !== '/' && currentRoute.startsWith(path))
+        ? 'bg-[#8B5CF6]/20 text-white'
+        : 'text-slate-300 hover:text-white hover:bg-white/5'
+    }`;
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <button
-          type="button"
-          onClick={() => handleNavClick('/')}
-          className="flex items-center gap-2.5 text-left focus:outline-none group hover:opacity-95 transition-opacity shrink-0"
-        >
-          <CampusLaunchLogo variant="icon" height={36} />
-          <div className="flex items-center font-black text-xl tracking-tight leading-none">
-            <span className="text-slate-900">Campus</span>
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Launch
+    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#080713]/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <button type="button" onClick={() => handleNavClick('/')} className="group flex shrink-0 items-center gap-3 text-left" aria-label="Youth Forge CampusLaunch home">
+          <CampusLaunchLogo variant="icon" height={38} />
+          <span className="leading-none">
+            <span className="block text-[9px] font-bold uppercase tracking-[0.3em] text-[#A78BFA]">Youth Forge</span>
+            <span className="font-display block text-[19px] font-bold tracking-tight text-white">
+              Campus<span className="forge-gradient-text">Launch</span>
             </span>
-            <span className="ml-2 hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.5 rounded-full">
-              India
-            </span>
-          </div>
+          </span>
         </button>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1">
-          {SITE_CONFIG.navigation.primary.map((item) => {
-            const isActive =
-              currentRoute === item.path ||
-              (item.path !== '/' && currentRoute.startsWith(item.path));
-            return (
-              <button
-                key={item.path}
-                type="button"
-                onClick={() => handleNavClick(item.path)}
-                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  isActive
-                    ? 'bg-blue-50 text-blue-700 font-bold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          {SITE_CONFIG.navigation.primary.map((item) => (
+            <button key={item.path} type="button" onClick={() => handleNavClick(item.path)} className={linkCls(item.path)}>
+              {item.label}
+            </button>
+          ))}
         </nav>
 
-        {/* Desktop Right Actions (Auth / Dashboard) */}
-        <div className="hidden lg:flex items-center gap-3">
+        {/* Desktop actions */}
+        <div className="hidden items-center gap-2 lg:flex">
           {currentUser ? (
-            <div className="flex items-center gap-2 relative">
-              {/* Contextual Primary Action according to role */}
+            <>
               {currentRole === 'student' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/dashboard/saved')}
-                    className="p-2 rounded-xl text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-colors relative"
-                    title="Saved Opportunities"
-                  >
-                    <Bookmark className="w-5 h-5" />
-                    {savedCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                        {savedCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/dashboard')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                      currentRoute.startsWith('/dashboard')
-                        ? 'bg-blue-600 text-white shadow-blue-500/25'
-                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                    }`}
-                  >
-                    <GraduationCap className="w-4 h-4" />
-                    <span>Dashboard</span>
-                    {appliedCount > 0 && (
-                      <span className="bg-blue-800 text-blue-100 px-1.5 py-0.2 rounded-full text-[10px]">
-                        {appliedCount}
-                      </span>
-                    )}
-                  </button>
-                </>
-              )}
-
-              {currentRole === 'organizer' && (
                 <button
                   type="button"
-                  onClick={() => handleNavClick('/organizer')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                    currentRoute.startsWith('/organizer')
-                      ? 'bg-blue-600 text-white shadow-blue-500/25'
-                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                  }`}
+                  onClick={() => handleNavClick('/dashboard/saved')}
+                  className="relative rounded-full p-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white"
+                  title="Saved opportunities"
+                  aria-label={`Saved opportunities (${savedCount})`}
                 >
-                  <Briefcase className="w-4 h-4" />
-                  <span>Organizer Portal</span>
+                  <Bookmark className="h-5 w-5" />
+                  {savedCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#8B5CF6] px-1 text-[9px] font-bold text-white">
+                      {savedCount}
+                    </span>
+                  )}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => handleNavClick(roleHome(currentRole))}
+                className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] px-4 py-2.5 text-xs font-bold text-white shadow-[0_6px_24px_rgba(139,92,246,0.4)] transition hover:bg-[#7c3aed]"
+              >
+                {currentRole === 'admin' ? <Shield className="h-4 w-4" /> : currentRole === 'client' ? <Briefcase className="h-4 w-4" /> : currentRole === 'mentor' ? <FolderKanban className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}
+                {roleLabel === 'Student' ? 'Dashboard' : roleLabel === 'Organizer' ? 'Organizer Portal' : roleLabel === 'Client' ? 'Client Dashboard' : roleLabel === 'Mentor' ? 'Project Workspace' : 'Admin Console'}
+                {currentRole === 'student' && appliedCount > 0 && (
+                  <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px]">{appliedCount}</span>
+                )}
+              </button>
 
-              {currentRole === 'admin' && (
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('/admin')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                    currentRoute.startsWith('/admin')
-                      ? 'bg-purple-600 text-white shadow-purple-500/25'
-                      : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
-                  }`}
-                >
-                  <Shield className="w-4 h-4" />
-                  <span>Admin Moderation</span>
-                </button>
-              )}
-
-              {/* User Avatar Menu Dropdown Trigger */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all focus:outline-none"
+                  className="flex items-center gap-2 rounded-full border border-white/12 py-1.5 pl-1.5 pr-3 transition hover:bg-white/5"
+                  aria-haspopup="menu"
+                  aria-expanded={userDropdownOpen}
                 >
-                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#22D3EE] text-[11px] font-bold text-white">
                     {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                  <span className="text-xs font-semibold text-slate-800 max-w-[100px] truncate">
+                  </span>
+                  <span className="max-w-[100px] truncate text-xs font-semibold text-slate-100">
                     {currentUser.name ? currentUser.name.split(' ')[0] : 'Account'}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                 </button>
-
-                {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                    <div className="px-4 py-2.5 border-b border-slate-100">
-                      <p className="text-xs font-semibold text-slate-900">{currentUser.name}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{currentUser.email}</p>
-                      <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
-                        {currentRole || 'Student'}
+                  <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-white/10 bg-[#120D24] py-2 shadow-2xl" role="menu">
+                    <div className="border-b border-white/8 px-4 py-2.5">
+                      <p className="text-xs font-semibold text-white">{currentUser.name}</p>
+                      <p className="truncate text-[11px] text-slate-400">{currentUser.email}</p>
+                      <span className="mt-1 inline-block rounded-md bg-[#8B5CF6]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A78BFA]">
+                        {roleLabel}
                       </span>
                     </div>
-
                     <div className="py-1">
+                      <button type="button" onClick={() => handleNavClick(roleHome(currentRole))} className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5" role="menuitem">
+                        <LayoutDashboard className="h-4 w-4 text-[#22D3EE]" /> My workspace
+                      </button>
                       {currentRole === 'student' && (
                         <>
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick('/dashboard')}
-                            className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                          >
-                            <GraduationCap className="w-4 h-4 text-slate-400" />
-                            <span>My Dashboard</span>
+                          <button type="button" onClick={() => handleNavClick('/dashboard/profile')} className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5" role="menuitem">
+                            <User className="h-4 w-4 text-[#22D3EE]" /> Edit profile
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick('/dashboard/profile')}
-                            className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                          >
-                            <User className="w-4 h-4 text-slate-400" />
-                            <span>Edit Student Profile</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick('/dashboard/saved')}
-                            className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                          >
-                            <Bookmark className="w-4 h-4 text-slate-400" />
-                            <span>Saved Opportunities</span>
+                          <button type="button" onClick={() => handleNavClick('/projects')} className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5" role="menuitem">
+                            <FolderKanban className="h-4 w-4 text-[#22D3EE]" /> Assigned projects
                           </button>
                         </>
                       )}
-
-                      {currentRole === 'organizer' && (
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick('/organizer')}
-                          className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                        >
-                          <Briefcase className="w-4 h-4 text-slate-400" />
-                          <span>Organizer Center</span>
-                        </button>
-                      )}
-
-                      {currentRole === 'admin' && (
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick('/admin')}
-                          className="w-full text-left px-4 py-2 text-xs font-medium text-purple-700 hover:bg-purple-50 flex items-center gap-2"
-                        >
-                          <Shield className="w-4 h-4 text-purple-500" />
-                          <span>Admin Console</span>
+                      {(currentRole === 'mentor' || currentRole === 'student') && (
+                        <button type="button" onClick={() => handleNavClick('/projects')} className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5" role="menuitem">
+                          <FolderKanban className="h-4 w-4 text-[#22D3EE]" /> Project workspace
                         </button>
                       )}
                     </div>
-
-                    <div className="border-t border-slate-100 pt-1">
+                    <div className="border-t border-white/8 pt-1">
                       <button
                         type="button"
-                        onClick={() => {
-                          setUserDropdownOpen(false);
-                          onLogout();
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                        onClick={() => { setUserDropdownOpen(false); onLogout(); }}
+                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-semibold text-rose-400 hover:bg-white/5"
+                        role="menuitem"
                       >
-                        <LogOut className="w-4 h-4 text-rose-500" />
-                        <span>Sign Out</span>
+                        <LogOut className="h-4 w-4" /> Sign out
                       </button>
                     </div>
                   </div>
                 )}
               </div>
-            </div>
+            </>
           ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleNavClick('/login')}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-              >
-                Sign In
+            <>
+              <button type="button" onClick={() => handleNavClick('/login')} className="rounded-full px-4 py-2 text-xs font-bold text-slate-200 transition hover:bg-white/5 hover:text-white">
+                Sign in
               </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('/signup')}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/25 transition-all flex items-center gap-1.5"
-              >
-                <span>Join Platform</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => handleNavClick('/signup')} className="inline-flex items-center gap-1.5 rounded-full bg-[#8B5CF6] px-4 py-2.5 text-xs font-bold text-white shadow-[0_6px_24px_rgba(139,92,246,0.4)] transition hover:bg-[#7c3aed]">
+                Get started <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            </div>
+            </>
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <div className="flex lg:hidden items-center gap-2">
+        {/* Mobile toggle */}
+        <div className="flex items-center gap-2 lg:hidden">
           {currentUser && (
-            <button
-              type="button"
-              onClick={() => handleNavClick(currentRole === 'organizer' ? '/organizer' : currentRole === 'admin' ? '/admin' : '/dashboard')}
-              className="p-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
-            >
-              <User className="w-4 h-4" />
+            <button type="button" onClick={() => handleNavClick(roleHome(currentRole))} className="rounded-full bg-[#8B5CF6] p-2.5 text-white" aria-label="Open my workspace">
+              <User className="h-4 w-4" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="rounded-full p-2.5 text-slate-200 hover:bg-white/5" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen}>
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
-          <nav className="flex flex-col gap-1">
+        <div className="border-t border-white/8 bg-[#0d0a1c] px-4 pb-6 pt-3 lg:hidden">
+          <nav className="flex flex-col gap-1" aria-label="Mobile">
             {SITE_CONFIG.navigation.primary.map((item) => (
               <button
                 key={item.path}
                 type="button"
                 onClick={() => handleNavClick(item.path)}
-                className={`text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  currentRoute === item.path
-                    ? 'bg-blue-50 text-blue-700 font-bold'
-                    : 'text-slate-700 hover:bg-slate-50'
-                }`}
+                className={`rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${currentRoute === item.path ? 'bg-[#8B5CF6]/20 text-white' : 'text-slate-300 hover:bg-white/5'}`}
               >
                 {item.label}
               </button>
             ))}
           </nav>
-
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div className="mt-4 border-t border-white/8 pt-4">
             {currentUser ? (
-              <>
-                <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between rounded-xl bg-white/[0.04] px-3.5 py-2.5">
                   <div>
-                    <p className="text-xs font-bold text-slate-900">{currentUser.name}</p>
-                    <p className="text-[11px] text-slate-500">{currentUser.email}</p>
+                    <p className="text-xs font-bold text-white">{currentUser.name}</p>
+                    <p className="text-[11px] text-slate-400">{currentUser.email}</p>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-md">
-                    {currentRole}
-                  </span>
+                  <span className="rounded-md bg-[#8B5CF6]/20 px-2 py-0.5 text-[10px] font-bold uppercase text-[#A78BFA]">{roleLabel}</span>
                 </div>
-                {currentRole === 'student' && (
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/dashboard')}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 text-white text-center shadow-xs"
-                  >
-                    Go to Student Dashboard
-                  </button>
-                )}
-                {currentRole === 'organizer' && (
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/organizer')}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 text-white text-center shadow-xs"
-                  >
-                    Go to Organizer Portal
-                  </button>
-                )}
-                {currentRole === 'admin' && (
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/admin')}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-purple-600 text-white text-center shadow-xs"
-                  >
-                    Go to Admin Dashboard
-                  </button>
-                )}
+                <button type="button" onClick={() => handleNavClick(roleHome(currentRole))} className="w-full rounded-xl bg-[#8B5CF6] py-2.5 text-center text-xs font-bold text-white">
+                  Open my workspace
+                </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 text-center"
+                  onClick={() => { setMobileMenuOpen(false); onLogout(); }}
+                  className="w-full rounded-xl bg-white/[0.04] py-2.5 text-center text-xs font-semibold text-rose-400"
                 >
-                  Sign Out
+                  Sign out
                 </button>
-              </>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('/login')}
-                  className="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 text-center"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('/signup')}
-                  className="w-full py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white text-center"
-                >
-                  Join Platform
-                </button>
+                <button type="button" onClick={() => handleNavClick('/login')} className="rounded-xl bg-white/[0.05] py-2.5 text-center text-xs font-bold text-slate-100">Sign in</button>
+                <button type="button" onClick={() => handleNavClick('/signup')} className="rounded-xl bg-[#8B5CF6] py-2.5 text-center text-xs font-bold text-white">Get started</button>
               </div>
             )}
           </div>

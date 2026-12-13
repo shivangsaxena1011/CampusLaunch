@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, MapPin, Send, CheckCircle2, Phone, Clock, ShieldCheck } from 'lucide-react';
+import { Send, CheckCircle2, ShieldCheck, MessageSquare, Briefcase, GraduationCap } from 'lucide-react';
 import { ContactMessage } from '../types';
 import { SITE_CONFIG } from '../config/branding';
 
 interface ContactPageProps {
-  onSubmitMessage: (msg: Omit<ContactMessage, 'id' | 'createdAt' | 'status'>) => void;
+  onSubmitMessage: (msg: Omit<ContactMessage, 'id' | 'createdAt' | 'status'>) => Promise<void>;
   notify: (msg: string, type?: 'success' | 'info' | 'error' | 'warning') => void;
 }
 
@@ -17,7 +17,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
   const [lastSubmitTime, setLastSubmitTime] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // Anti-spam honeypot check: Bots fill hidden fields; humans do not
@@ -38,16 +38,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
       return;
     }
 
-    onSubmitMessage({
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim(),
-      message: message.trim(),
-    });
+    try {
+      await onSubmitMessage({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+    } catch {
+      return; // App already surfaced the error
+    }
 
     setLastSubmitTime(now);
     setSubmitted(true);
-    notify('Your message has been sent. Our team will respond shortly.', 'success');
+    notify('Your message has been sent.', 'success');
   };
 
   return (
@@ -71,13 +75,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
             <div className="space-y-3 text-xs text-slate-600">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                  <Mail className="w-4 h-4" />
+                  <MessageSquare className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-800">Support Desk</p>
-                  <a href={`mailto:${SITE_CONFIG.contact.supportEmail}`} className="text-blue-600 hover:underline">
-                    {SITE_CONFIG.contact.supportEmail}
-                  </a>
+                  <p className="font-bold text-slate-800">This form</p>
+                  <p className="text-slate-500">Messages go directly to the Youth Forge team and replies are sent to the email you provide.</p>
                 </div>
               </div>
 
@@ -86,30 +88,28 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-800">Grievance Officer (DPDP)</p>
-                  <a href={`mailto:${SITE_CONFIG.contact.grievanceEmail}`} className="text-emerald-700 hover:underline">
-                    {SITE_CONFIG.contact.grievanceEmail}
-                  </a>
+                  <p className="font-bold text-slate-800">Report a listing</p>
+                  <p className="text-slate-500">Use the Report option on any opportunity page for scams, misleading stipends or broken links — reports go straight to moderators.</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4" />
+                  <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-800">Office Location</p>
-                  <p className="text-slate-500">{SITE_CONFIG.contact.address}</p>
+                  <p className="font-bold text-slate-800">Project work</p>
+                  <p className="text-slate-500">Businesses: the structured inquiry on the Services page gets you a proper quotation faster than a general message.</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4" />
+                  <GraduationCap className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-800">Operating Hours</p>
-                  <p className="text-slate-500">{SITE_CONFIG.contact.operatingHours}</p>
+                  <p className="font-bold text-slate-800">Students</p>
+                  <p className="text-slate-500">Account, profile and application help — include the opportunity title in your message.</p>
                 </div>
               </div>
             </div>
@@ -123,7 +123,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
               <h3 className="text-base font-bold text-emerald-900">Message Delivered!</h3>
               <p className="text-xs text-emerald-700">
-                We have received your message and will respond to <strong>{email}</strong> within 1 business day.
+                We have received your message and will reply to <strong>{email}</strong>.
               </p>
               <button
                 type="button"

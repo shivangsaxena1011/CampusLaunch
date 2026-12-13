@@ -13,7 +13,7 @@ import {
 import { PartnershipInquiry } from '../types';
 
 interface OrganizationsPageProps {
-  onSubmitInquiry: (data: Omit<PartnershipInquiry, 'id' | 'createdAt' | 'status'>) => void;
+  onSubmitInquiry: (data: Omit<PartnershipInquiry, 'id' | 'createdAt' | 'status'>) => Promise<void>;
   notify: (msg: string, type?: 'success' | 'info' | 'error') => void;
 }
 
@@ -28,23 +28,27 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !organization.trim() || !email.trim() || !message.trim()) {
       notify('Please fill in all required fields.', 'error');
       return;
     }
 
-    onSubmitInquiry({
-      name: name.trim(),
-      organization: organization.trim(),
-      email: email.trim(),
-      inquiryType,
-      message: message.trim(),
-    });
+    try {
+      await onSubmitInquiry({
+        name: name.trim(),
+        organization: organization.trim(),
+        email: email.trim(),
+        inquiryType,
+        message: message.trim(),
+      });
+    } catch {
+      return; // App already surfaced the error
+    }
 
     setSubmitted(true);
-    notify('Thank you! Your partnership inquiry has been submitted to CampusLaunch.', 'success');
+    notify('Thank you! Your partnership inquiry has been submitted.', 'success');
   };
 
   return (
@@ -88,9 +92,9 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
           <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">Zero Commission / Open Core</h3>
+          <h3 className="text-base font-bold text-slate-900">Free for Students to Apply</h3>
           <p className="text-xs text-slate-600 leading-relaxed">
-            CampusLaunch does not charge students application fees or placement cuts. We maintain transparent listings with honest compensation details.
+            CampusLaunch does not charge students application fees. Listings carry honest compensation details, and moderators remove anything that demands fees.
           </p>
         </div>
       </div>
@@ -100,7 +104,7 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
         <div className="text-center space-y-1">
           <h2 className="text-xl font-black text-slate-900">Connect With Our Campus Partnerships Team</h2>
           <p className="text-xs text-slate-500">
-            Fill out this brief form and our team in Bhopal / Bengaluru will respond within 24 hours.
+            Fill out this brief form and the Youth Forge team will reply to your email.
           </p>
         </div>
 

@@ -2,5 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /client
+Disallow: /projects
+Disallow: /organizer
+Disallow: /login
+Disallow: /signup
 
-Sitemap: https://campuslaunch.in/sitemap.xml
+Sitemap: https://campuslaunch.yuvaforge.workers.dev/sitemap.xml

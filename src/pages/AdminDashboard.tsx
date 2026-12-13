@@ -28,7 +28,13 @@ import {
   UserAccount,
   ModerationAuditLog,
   DataDeletionRequest,
+  BusinessInquiry,
+  EcosystemData,
+  EMPTY_ECOSYSTEM,
+  ProjectStage,
+  PROJECT_STAGES,
 } from '../types';
+import { reviewSubmission } from '../lib/repository';
 import { formatDateIN } from '../utils/storage';
 
 interface AdminDashboardProps {
@@ -49,6 +55,9 @@ interface AdminDashboardProps {
   onProcessDeletionRequest: (requestId: string) => void;
   notify: (msg: string, type?: 'success' | 'info' | 'error') => void;
   onOpenSqlModal: () => void;
+  ecosystem?: EcosystemData;
+  onUpdateProjectStage?: (projectId: string, stage: ProjectStage) => void;
+  onConvertInquiry?: (inquiry: BusinessInquiry) => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -69,10 +78,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onProcessDeletionRequest,
   notify,
   onOpenSqlModal,
+  ecosystem = EMPTY_ECOSYSTEM,
+  onUpdateProjectStage,
+  onConvertInquiry,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'moderation' | 'audit_logs' | 'organizations' | 'reports' | 'deletions' | 'messages'
+    'overview' | 'moderation' | 'audit_logs' | 'organizations' | 'reports' | 'deletions' | 'messages' | 'client_projects'
   >('overview');
+  const [reviewFeedback, setReviewFeedback] = useState<Record<string, string>>({});
+
+  const handleReview = async (submissionId: string, status: 'approved' | 'changes_requested') => {
+    try {
+      await reviewSubmission(submissionId, status, reviewFeedback[submissionId] || '', currentUser.id);
+      notify(status === 'approved' ? 'Submission approved.' : 'Changes requested.', 'success');
+      window.location.reload();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not save the review.', 'error');
+    }
+  };
 
   const pendingOpportunities = opportunities.filter((o) => o.approvalStatus === 'pending');
   const activeReports = reportedListings.filter((r) => r.status === 'new');
@@ -109,6 +132,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             { id: 'reports', label: `Reports (${activeReports.length})`, icon: Flag },
             { id: 'deletions', label: `Erasure (${pendingDeletions.length})`, icon: UserX },
             { id: 'messages', label: `Inquiries (${partnershipInquiries.length + contactMessages.length})`, icon: Mail },
+            { id: 'client_projects', label: `Client Projects (${ecosystem.clientProjects.length})`, icon: Briefcase },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -463,11 +487,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB 6: DATA DELETION REQUESTS (DPDP ACT 2023) */}
+      {/* TAB 6: DATA DELETION REQUESTS */}
       {activeTab === 'deletions' && (
         <div className="space-y-6">
           <div>
-            <h2 className="text-xl font-black text-slate-900">User Data Erasure Requests (DPDP Act Compliance)</h2>
+            <h2 className="text-xl font-black text-slate-900">User Data Erasure Requests</h2>
             <p className="text-xs text-slate-500">Requests by students to permanently erase profile and application history</p>
           </div>
 
@@ -546,6 +570,125 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* TAB 8: CLIENT PROJECTS & BUSINESS INQUIRIES */}
+      {activeTab === 'client_projects' && (
+        <div className="space-y-8">
+          <div>
+            <h2 className="text-xl font-black text-slate-900">Client Projects & Business Inquiries</h2>
+            <p className="text-xs text-slate-500">Convert inquiries, advance lifecycle stages, and review student submissions. All privileged writes are enforced by database RLS.</p>
+          </div>
+
+          <section aria-label="Business inquiries" className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Business inquiries ({ecosystem.businessInquiries.length})</h3>
+            {ecosystem.businessInquiries.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">No business inquiries yet. Submissions from /services appear here.</div>
+            ) : (
+              ecosystem.businessInquiries.map((inq) => (
+                <div key={inq.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900">{inq.businessName} <span className="font-medium text-slate-500">· {inq.clientName}</span></h4>
+                      <p className="text-xs text-slate-500">{inq.email}{inq.phone ? ` · ${inq.phone}` : ''} · {inq.category}</p>
+                    </div>
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">{inq.status}</span>
+                  </div>
+                  <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">{inq.description}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {inq.budgetRange ? `Budget: ${inq.budgetRange} · ` : ''}{inq.timeline ? `Timeline: ${inq.timeline} · ` : ''}
+                    {inq.technologies.length ? `Tech: ${inq.technologies.join(', ')}` : ''}
+                    {inq.referenceUrl ? <> · <a href={inq.referenceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Reference</a></> : ''}
+                  </p>
+                  {inq.status === 'new' && onConvertInquiry && (
+                    <button type="button" onClick={() => onConvertInquiry(inq)} className="rounded-lg bg-blue-600 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-blue-700">
+                      Convert to client project
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </section>
+
+          <section aria-label="Client projects" className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Client projects ({ecosystem.clientProjects.length})</h3>
+            {ecosystem.clientProjects.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">No client projects yet. Convert an inquiry above to create the first one.</div>
+            ) : (
+              ecosystem.clientProjects.map((p) => {
+                const members = ecosystem.projectMembers.filter((m) => m.projectId === p.id);
+                const invoices = ecosystem.invoices.filter((i) => i.projectId === p.id);
+                return (
+                  <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900">{p.businessName}</h4>
+                        <p className="text-xs text-slate-500">{p.contactName} · {p.contactEmail} · {p.category} · created {formatDateIN(p.createdAt)}</p>
+                      </div>
+                      {onUpdateProjectStage && (
+                        <label className="text-[11px] font-bold text-slate-500">
+                          Stage{' '}
+                          <select
+                            value={p.stage}
+                            onChange={(e) => onUpdateProjectStage(p.id, e.target.value as ProjectStage)}
+                            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-800"
+                            aria-label={`Stage for ${p.businessName}`}
+                          >
+                            {PROJECT_STAGES.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600">{p.description}</p>
+                    <p className="text-[11px] text-slate-500">
+                      Team: {members.length ? members.map((m) => `${m.memberName || 'Member'} (${m.teamRole.replace('_', ' ')})`).join(', ') : 'not assigned'}
+                      {p.mentorName ? ` · Mentor: ${p.mentorName}` : ''}
+                      {invoices.length ? ` · Invoices: ${invoices.length}` : ''}
+                    </p>
+                  </div>
+                );
+              })
+            )}
+          </section>
+
+          <section aria-label="Submission reviews" className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Student submissions to review ({ecosystem.submissions.filter((s) => s.reviewStatus === 'submitted').length} pending)</h3>
+            {ecosystem.submissions.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">No submissions yet.</div>
+            ) : (
+              ecosystem.submissions.map((s) => {
+                const project = ecosystem.clientProjects.find((p) => p.id === s.projectId);
+                return (
+                  <div key={s.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-bold text-slate-900">{project?.businessName || 'Project'} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">{s.reviewStatus.replace('_', ' ')}</span></p>
+                      <span className="text-[11px] text-slate-400">{formatDateIN(s.createdAt)}</span>
+                    </div>
+                    <p className="text-xs">
+                      <a href={s.githubUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">GitHub submission</a>
+                      {s.demoUrl && <> · <a href={s.demoUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">Live demo</a></>}
+                      {s.notes ? <span className="text-slate-500"> · {s.notes}</span> : null}
+                    </p>
+                    {s.mentorFeedback && <p className="text-xs text-slate-600">Feedback: {s.mentorFeedback}</p>}
+                    {s.reviewStatus === 'submitted' && (
+                      <div className="flex flex-wrap gap-2">
+                        <input
+                          value={reviewFeedback[s.id] || ''}
+                          onChange={(e) => setReviewFeedback((f) => ({ ...f, [s.id]: e.target.value }))}
+                          placeholder="Feedback for the student (optional)"
+                          className="min-w-[220px] flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-600"
+                          aria-label="Feedback for student"
+                        />
+                        <button type="button" onClick={() => void handleReview(s.id, 'approved')} className="rounded-lg bg-emerald-600 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-emerald-700">Approve</button>
+                        <button type="button" onClick={() => void handleReview(s.id, 'changes_requested')} className="rounded-lg bg-amber-500 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-amber-600">Request changes</button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </section>
         </div>
       )}
     </div>

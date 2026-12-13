@@ -25,6 +25,8 @@ import {
   UserProfile,
   UserAccount,
   SavedOpportunity,
+  EcosystemData,
+  EMPTY_ECOSYSTEM,
 } from '../types';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { OpportunityCard } from '../components/common/OpportunityCard';
@@ -34,7 +36,8 @@ interface StudentDashboardProps {
   initialTab?: 'overview' | 'applications' | 'saved' | 'profile';
   currentUser: UserAccount;
   profile: UserProfile | null;
-  onUpdateProfile: (updated: UserProfile) => void;
+  onUpdateProfile: (updated: UserProfile) => Promise<void>;
+  ecosystem?: EcosystemData;
   applications: Application[];
   opportunities: Opportunity[];
   savedOpportunities: SavedOpportunity[];
@@ -60,6 +63,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   onInitiateApply,
   onRequestDataDeletion,
   notify,
+  ecosystem = EMPTY_ECOSYSTEM,
 }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'applications' | 'saved' | 'profile'>(initialTab);
   const [applicationFilter, setApplicationFilter] = useState<string>('all');
@@ -110,7 +114,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     setSkills(skills.filter((s) => s !== skillToRemove));
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
 
@@ -131,17 +135,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    onUpdateProfile(updated);
-    setTimeout(() => {
-      setSavingProfile(false);
+    try {
+      await onUpdateProfile(updated);
       notify('Student profile updated successfully!');
-    }, 400);
+    } catch {
+      /* App already surfaced the error */
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const handleConfirmDataDeletion = () => {
     onRequestDataDeletion(deletionReason || 'Student self-service deletion request');
     setShowDeletionModal(false);
-    notify('Account data deletion request registered under DPDP Act 2023 compliance.', 'info');
+    notify('Your data-erasure request has been registered.', 'info');
   };
 
   return (
@@ -149,21 +156,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* Top Header Card */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <img
-            src={
-              currentUser.avatar ||
-              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'
-            }
-            alt={currentUser.name}
-            className="w-16 h-16 rounded-2xl object-cover border-2 border-blue-600 shadow-md"
-          />
+          {currentUser.avatar || profile?.avatarUrl ? (
+            <img
+              src={currentUser.avatar || profile?.avatarUrl}
+              alt={currentUser.name}
+              className="w-16 h-16 rounded-2xl object-cover border-2 border-blue-600 shadow-md"
+            />
+          ) : (
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center text-2xl font-black border-2 border-blue-600 shadow-md" aria-hidden="true">
+              {(profile?.fullName || currentUser.name || 'U').charAt(0).toUpperCase()}
+            </div>
+          )}
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900">
                 {profile?.fullName || currentUser.name}
               </h1>
               <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                Verified Student
+                Student Account
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -310,6 +320,48 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </button>
               </div>
             )}
+          </div>
+
+          {/* Assigned Youth Forge projects */}
+          <div className="bg-gradient-to-r from-[#120D24] to-[#21123B] text-white rounded-3xl p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold">Your Youth Forge project work</h3>
+                <p className="text-[11px] text-slate-400">Real client projects you have been invited onto, with tasks and mentors.</p>
+              </div>
+              <button type="button" onClick={() => navigate('/projects')} className="text-xs font-bold text-cyan-300 hover:underline shrink-0">
+                Open workspace →
+              </button>
+            </div>
+            {(() => {
+              const memberships = ecosystem.projectMembers.filter((m) => m.userId === currentUser.id);
+              const mine = ecosystem.clientProjects.filter((p) => memberships.some((m) => m.projectId === p.id));
+              if (!mine.length) {
+                return (
+                  <p className="text-xs text-slate-400">
+                    No project assignments yet. Youth Forge invites students from completed profiles — keep your skills and GitHub link current.
+                  </p>
+                );
+              }
+              return (
+                <ul className="divide-y divide-white/10">
+                  {mine.map((p) => {
+                    const membership = memberships.find((m) => m.projectId === p.id);
+                    const myTasks = ecosystem.projectTasks.filter((t) => t.projectId === p.id && t.assigneeId === currentUser.id);
+                    return (
+                      <li key={p.id} className="py-3">
+                        <p className="text-sm font-bold">{p.businessName} <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-cyan-300">{p.stage.replace('_', ' ')}</span></p>
+                        <p className="text-[11px] text-slate-400">
+                          {membership ? `Role: ${membership.teamRole.replace('_', ' ')}` : ''}
+                          {p.mentorName ? ` · Mentor: ${p.mentorName}` : ''}
+                          {` · ${myTasks.length} task${myTasks.length === 1 ? '' : 's'} assigned to you`}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -607,7 +659,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
               <span className="text-[11px] text-slate-400 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Protected under India DPDP Act 2023 principles</span>
+                <span>Your profile is visible only to you, organisers of opportunities you apply to, and administrators</span>
               </span>
               <button
                 type="submit"

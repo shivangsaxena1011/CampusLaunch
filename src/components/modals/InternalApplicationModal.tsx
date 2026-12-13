@@ -155,7 +155,7 @@ export const InternalApplicationModal: React.FC<InternalApplicationModalProps> =
             />
           </div>
 
-          {/* MANDATORY CONSENT CHECKBOX (DPDP ACT 2023 & GDPR COMPLIANCE) */}
+          {/* MANDATORY CONSENT CHECKBOX */}
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700 leading-snug">
               <input
