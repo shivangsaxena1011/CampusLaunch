@@ -67,7 +67,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
 
   // Form State for Create/Edit Opportunity
   const [formTitle, setFormTitle] = useState('');
-  const [formType, setFormType] = useState<OpportunityType>('hackathon');
+  const [formType, setFormType] = useState<OpportunityType>('internship');
   const [formCategory, setFormCategory] = useState('Full Stack & Cloud');
   const [formOrgName, setFormOrgName] = useState('');
   const [formMode, setFormMode] = useState<OpportunityMode>('online');
@@ -104,7 +104,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
   const handleStartCreate = () => {
     setEditingOppId(null);
     setFormTitle('');
-    setFormType('hackathon');
+    setFormType('internship');
     setFormCategory('Full Stack & Cloud');
     setFormOrgName('');
     setFormMode('online');
@@ -517,7 +517,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
               <h2 className="text-xl font-black text-slate-900">
                 {editingOppId ? 'Edit Opportunity' : 'Post New Campus Opportunity'}
               </h2>
-              <p className="text-xs text-slate-500">List an upcoming hackathon or student internship</p>
+              <p className="text-xs text-slate-500">List an upcoming student internship</p>
             </div>
             <button
               type="button"
@@ -546,7 +546,7 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
                 type="text"
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
-                placeholder="e.g. Smart City Innovation Hackathon 2026"
+                placeholder="e.g. Full-Stack Engineering Intern 2026"
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
                 required
               />
@@ -559,7 +559,6 @@ export const OrganizerPortal: React.FC<OrganizerPortalProps> = ({
                 onChange={(e) => setFormType(e.target.value as OpportunityType)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600"
               >
-                <option value="hackathon">Hackathon / Challenge</option>
                 <option value="internship">Internship</option>
               </select>
             </div>

@@ -37,10 +37,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const expired = isOpportunityExpired(opportunity.registrationDeadline, opportunity.publicationStatus);
   const remaining = getDaysRemaining(opportunity.registrationDeadline);
 
-  const detailPath =
-    opportunity.type === 'hackathon'
-      ? `/hackathons/${opportunity.slug}`
-      : `/internships/${opportunity.slug}`;
+  const detailPath = `/internships/${opportunity.slug}`;
 
   // Strict verification criteria: must be vetted, have a verification date, and not just exist
   const isGenuinelyVerified =

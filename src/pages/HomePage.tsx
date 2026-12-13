@@ -184,8 +184,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
             >
               Youth Forge delivers professional digital products for businesses — built by mentored
-              student teams. CampusLaunch is where those students discover verified internships,
-              hackathons and real project experience.
+              student teams. CampusLaunch is where those students discover verified internships and
+              real project experience.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 26 }}
@@ -282,7 +282,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <h2 className="font-display mt-3 text-3xl font-bold">CampusLaunch</h2>
               <p className="mt-1 text-sm font-semibold text-[#22D3EE]">{SITE_CONFIG.tagline}</p>
               <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                CampusLaunch is the opportunity layer: verified internships and hackathons, skill-based
+                CampusLaunch is the opportunity layer: verified internships, skill-based
                 matching, application tracking — and a direct path onto real Youth Forge client
                 projects with named responsibilities, deadlines and mentors.
               </p>
@@ -313,8 +313,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={() => navigate('/hackathons')} className={btnGhost}>Hackathons</button>
-                <button type="button" onClick={() => navigate('/internships')} className={btnPrimary}>Internships <ArrowRight className="h-4 w-4" /></button>
+                <button type="button" onClick={() => navigate('/internships')} className={btnPrimary}>Explore Internships <ArrowRight className="h-4 w-4" /></button>
               </div>
             </div>
           </Reveal>
@@ -560,7 +559,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 a: 'Accounts, profiles and applications live in a secured database with row-level access rules: students see only their own data, clients only their projects, administrators only under audit. You can request erasure from your dashboard. See the Privacy Policy for details.',
               },
               {
-                q: 'I organise a hackathon or internship. How do I list it?',
+                q: 'I organise an internship. How do I list it?',
                 a: 'Create an organiser account, publish the listing with full compensation and schedule details, and our moderators verify it before it goes live. Listings that demand fees or misstate stipends are rejected.',
               },
             ].map((f) => (

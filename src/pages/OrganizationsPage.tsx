@@ -59,7 +59,7 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
           For Colleges, Clubs & Organizers
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
-          Publish and Manage Verified Hackathons & Student Opportunities
+          Publish and Manage Verified Internships & Student Opportunities
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           Whether you are a university tech society running an annual symposium or a startup hiring software engineering interns, CampusLaunch gives you direct access to ambitious technical students across India.
@@ -74,7 +74,7 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
           </div>
           <h3 className="text-base font-bold text-slate-900">For University Clubs & TPOs</h3>
           <p className="text-xs text-slate-600 leading-relaxed">
-            List your college hackathons and technical symposiums with official verified badges. Attract interstate teams and sponsor bounties.
+            List your campus technical opportunities and student programs with official verified badges. Connect ambitious student builders with mentored work.
           </p>
         </div>
 
@@ -175,7 +175,7 @@ export const OrganizationsPage: React.FC<OrganizationsPageProps> = ({
                   <option value="College Campus Tech Club">College Student Tech Club</option>
                   <option value="University Placement Office (TPO)">University Placement Cell (TPO)</option>
                   <option value="Corporate / Tech Startup Recruiter">Corporate / Startup Recruiter</option>
-                  <option value="Hackathon Organizing Committee">Hackathon Committee</option>
+                  <option value="Student Technical Organization">Student Technical Organization</option>
                 </select>
               </div>
             </div>

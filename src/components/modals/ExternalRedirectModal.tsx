@@ -58,7 +58,7 @@ export const ExternalRedirectModal: React.FC<ExternalRedirectModalProps> = ({
             <div className="flex items-start gap-2">
               <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <span className="font-semibold text-slate-700">
-                Safety Reminder: Genuine hackathons and employers NEVER demand payment or registration deposits for job offers.
+                Safety Reminder: Genuine organizers and employers NEVER demand payment or registration deposits for job offers.
               </span>
             </div>
           </div>

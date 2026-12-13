@@ -673,11 +673,10 @@ export default function App() {
   );
 
   const renderContent = () => {
-    const slugMatch = pathPart.match(/^\/(hackathons|internships)\/(.+)$/);
+    const slugMatch = pathPart.match(/^\/internships\/(.+)$/);
     if (slugMatch) {
-      const type = slugMatch[1];
-      const slug = decodeURIComponent(slugMatch[2]);
-      const opp = opportunities.find((o) => o.slug === slug && o.type === (type === 'hackathons' ? 'hackathon' : 'internship'));
+      const slug = decodeURIComponent(slugMatch[1]);
+      const opp = opportunities.find((o) => o.slug === slug && o.type === 'internship');
       return (
         <OpportunityDetailPage
           opportunity={opp}
@@ -706,21 +705,6 @@ export default function App() {
             onSubmitContact={handleSubmitContact}
             backendConfigured={isSupabaseConfigured}
             loading={dataLoading}
-          />
-        );
-
-      case '/hackathons':
-        return (
-          <DiscoveryPage
-            type="hackathon"
-            opportunities={opportunities}
-            navigate={navigate}
-            savedOpportunityIds={savedOpportunityIds}
-            onToggleSave={(o) => void handleToggleSave(o)}
-            onInitiateApply={handleInitiateApply}
-            initialQuery={params.get('q') || ''}
-            initialCategory={params.get('category') || ''}
-            initialMode={params.get('mode') || 'all'}
           />
         );
 

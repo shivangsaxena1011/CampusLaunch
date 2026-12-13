@@ -64,7 +64,7 @@ export const OpportunityDetailPage: React.FC<OpportunityDetailPageProps> = ({
         </p>
         <button
           type="button"
-          onClick={() => navigate('/hackathons')}
+          onClick={() => navigate('/internships')}
           className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-500/20"
         >
           Explore All Opportunities
@@ -114,10 +114,10 @@ export const OpportunityDetailPage: React.FC<OpportunityDetailPageProps> = ({
         <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
         <button
           type="button"
-          onClick={() => navigate(isHackathon ? '/hackathons' : '/internships')}
+          onClick={() => navigate('/internships')}
           className="hover:text-slate-800 capitalize"
         >
-          {isHackathon ? 'Hackathons' : 'Internships'}
+          Internships
         </button>
         <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
         <span className="text-slate-800 font-semibold truncate max-w-xs">{opportunity.title}</span>

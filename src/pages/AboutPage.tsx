@@ -38,8 +38,8 @@ export const AboutPage: React.FC<{ navigate?: (path: string) => void }> = ({ nav
           <h2 className="text-xl font-bold text-slate-900">{SITE_CONFIG.name}</h2>
           <p className="text-sm font-semibold text-cyan-600">{SITE_CONFIG.tagline}</p>
           <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
-            CampusLaunch is Youth Forge&apos;s flagship platform for students: verified internships and
-            hackathons with transparent compensation, application tracking, and a path onto real client
+            CampusLaunch is Youth Forge&apos;s flagship platform for students: verified internships
+            with transparent compensation, application tracking, and a path onto real client
             projects where work is assigned, mentored and recorded as experience.
           </p>
         </div>

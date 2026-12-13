@@ -26,22 +26,6 @@ interface ResourceGuide {
 
 const STUDENT_RESOURCE_GUIDES: ResourceGuide[] = [
   {
-    id: 'guide-hackathon-prep',
-    title: 'The Ultimate 36-Hour Hackathon Playbook',
-    subtitle: 'From Idea Selection to Winning the Jury Demo',
-    category: 'Hackathons',
-    readTime: '6 min read',
-    icon: 'Sparkles',
-    summary:
-      'Learn how top student teams structure their time, choose feasible problem statements, build a working vertical slice, and deliver high-impact 3-minute pitches to jury members.',
-    highlights: [
-      'Locking your problem statement within the first 3 hours without scope-creep',
-      'Assigning explicit roles: Architecture & Backend, Frontend UI, Pitch & Video Demo',
-      'The 3-minute pitch formula: Hook, Live MVP Demo, Architecture, Business Impact',
-      'Emergency contingency plans when APIs fail or network latency hits during on-stage demos',
-    ],
-  },
-  {
     id: 'guide-developer-resume',
     title: 'Proof-of-Work: The Modern Developer Resume',
     subtitle: 'Why GitHub Repos Beat Generic College Resumes in 2026',
@@ -53,7 +37,7 @@ const STUDENT_RESOURCE_GUIDES: ResourceGuide[] = [
     highlights: [
       'Formatting high-impact bullet points: Action verb + Technical tool + Measurable outcome',
       'Structuring GitHub repository READMEs: Architecture diagrams, setup commands, live demo links',
-      'Highlighting hackathon milestones, open-source pull requests, and technical community talks',
+      'Highlighting shipped project milestones, open-source pull requests, and technical community talks',
       'Avoiding generic tutorial clones (To-Do lists, weather apps) in favor of domain-specific tooling',
     ],
   },
@@ -103,7 +87,7 @@ export const ResourcesPage: React.FC = () => {
           <span>{SITE_CONFIG.name} Academy & Resources</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-          Student Career & Hackathon Guides
+          Student Career &amp; Internship Guides
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
           Actionable blueprints, proof-of-work standards, and safety playbooks designed specifically for Indian university students, aspiring software engineers, and campus hackers.

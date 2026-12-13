@@ -126,7 +126,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       graduationYear: Number(graduationYear),
       bio: bio.trim(),
       skills,
-      interests: profile?.interests || ['Hackathons', 'Web Development'],
+      interests: profile?.interests || ['Web Development', 'UI/UX Design'],
       githubUrl: githubUrl.trim(),
       linkedinUrl: linkedinUrl.trim(),
       portfolioUrl: portfolioUrl.trim(),
@@ -232,7 +232,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <p className="text-xs text-slate-300">
                 {completion.missingFields.length > 0
                   ? `Recommended: Add ${completion.missingFields.slice(0, 2).join(', ')} to stand out.`
-                  : 'All core fields completed. You are 3x more likely to be shortlisted by hackathon organizers.'}
+                  : 'All core fields completed. You are 3x more likely to be shortlisted by internship organizers.'}
               </p>
               {/* Progress track */}
               <div className="w-full bg-blue-950/80 rounded-full h-2.5 overflow-hidden border border-blue-800/80 mt-2">
@@ -313,7 +313,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <p>You haven't submitted any internal applications yet.</p>
                 <button
                   type="button"
-                  onClick={() => navigate('/hackathons')}
+                  onClick={() => navigate('/internships')}
                   className="px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-bold"
                 >
                   Explore Opportunities
@@ -407,7 +407,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <StatusBadge status={app.status} size="sm" />
                       </div>
                       <h3
-                        onClick={() => opp && navigate(opp.type === 'hackathon' ? `/hackathons/${opp.slug}` : `/internships/${opp.slug}`)}
+                        onClick={() => opp && navigate(`/internships/${opp.slug}`)}
                         className="text-sm font-bold text-slate-900 hover:text-blue-600 cursor-pointer line-clamp-2"
                       >
                         {opp?.title || 'Unknown Opportunity'}
@@ -465,7 +465,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-black text-slate-900">Saved Opportunities</h2>
-              <p className="text-xs text-slate-500">Your bookmarked hackathons and internships</p>
+              <p className="text-xs text-slate-500">Your bookmarked internships</p>
             </div>
           </div>
 
@@ -490,10 +490,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <p className="text-xs text-slate-500">You haven't bookmarked any opportunities yet.</p>
               <button
                 type="button"
-                onClick={() => navigate('/hackathons')}
+                onClick={() => navigate('/internships')}
                 className="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs"
               >
-                Discover Hackathons
+                Discover Internships
               </button>
             </div>
           )}

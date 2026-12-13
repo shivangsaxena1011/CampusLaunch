@@ -85,7 +85,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ type }) => {
 
             <h2 className="text-base font-bold text-slate-900">2. What the platform is</h2>
             <p>
-              {SITE_CONFIG.name} lists student opportunities (internships and hackathons) and coordinates Youth Forge
+              {SITE_CONFIG.name} lists student opportunities (internships) and coordinates Youth Forge
               client projects delivered by mentored student teams. Browsing and applying as a student is free.
               We never charge students to apply, and organisers demanding unauthorised fees will have listings removed.
             </p>

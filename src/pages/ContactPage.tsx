@@ -62,7 +62,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900">Contact the {SITE_CONFIG.name} Team</h1>
         <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto">
-          Have questions about a hackathon listing, need support with your student profile, or want to report an issue?
+          Have questions about an internship listing, need support with your student profile, or want to report an issue?
         </p>
       </div>
 
@@ -181,7 +181,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onSubmitMessage, notif
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Question regarding hackathon registration..."
+                  placeholder="Question regarding internship application..."
                   className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
                   required
                 />

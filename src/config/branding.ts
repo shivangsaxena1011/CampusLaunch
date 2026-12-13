@@ -38,7 +38,7 @@ export const SITE_CONFIG: BrandingConfig = {
   tagline: 'Where student talent meets real-world work.',
   heroHeadline: 'Where student talent meets real-world work.',
   description:
-    'CampusLaunch is Youth Forge\u2019s student opportunity and project platform connecting students with verified internships, hackathons and real client projects delivered with mentorship.',
+    'CampusLaunch is Youth Forge\u2019s student opportunity and project platform connecting students with verified internships and real client projects delivered with mentorship.',
   mission:
     'Youth Forge builds digital products for businesses while giving students structured, mentored experience on real projects. CampusLaunch is the platform where that talent meets opportunity.',
   repoUrl: 'https://github.com/shivangsaxena1011/CampusLaunch',
@@ -46,7 +46,6 @@ export const SITE_CONFIG: BrandingConfig = {
   navigation: {
     primary: [
       { label: 'Opportunities', path: '/internships' },
-      { label: 'Hackathons', path: '/hackathons' },
       { label: 'Services', path: '/services' },
       { label: 'For Colleges', path: '/organizations' },
       { label: 'Resources', path: '/resources' },
@@ -54,7 +53,6 @@ export const SITE_CONFIG: BrandingConfig = {
     ],
     footerStudents: [
       { label: 'Browse Internships', path: '/internships' },
-      { label: 'Browse Hackathons', path: '/hackathons' },
       { label: 'Student Dashboard', path: '/dashboard' },
       { label: 'My Project Workspace', path: '/projects' },
       { label: 'Career Resources', path: '/resources' },
