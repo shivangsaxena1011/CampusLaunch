@@ -231,8 +231,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-medium text-sky-100">
                     <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
-                    <span className="hidden sm:inline">Interactive 3D · Move cursor or click</span>
-                    <span className="sm:hidden">Interactive 3D · Tap to spin</span>
+                    <span className="hidden sm:inline">Interactive 3D · Move cursor or click to boost</span>
+                    <span className="sm:hidden">Tap rocket to boost launch</span>
                   </span>
                   <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-500/25 backdrop-blur-md border border-blue-300/30 text-[10px] font-bold text-blue-100 uppercase tracking-wider">
                     14 Domains
