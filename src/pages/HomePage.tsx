@@ -195,21 +195,21 @@ export const HomePage: React.FC<HomePageProps> = ({
               </form>
 
               {/* Paired Primary & Secondary CTAs */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 pt-1">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => navigate('/internships')}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-blue-600/20 transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[12px] sm:text-sm font-semibold whitespace-nowrap shadow-md shadow-blue-600/20 transition-all"
                 >
                   <span>Explore Internships</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/build-project')}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-blue-300 text-xs sm:text-sm font-semibold transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-blue-300 text-[12px] sm:text-sm font-semibold whitespace-nowrap transition-all"
                 >
-                  <Code2 className="w-4 h-4 text-blue-600 shrink-0" />
+                  <Code2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 shrink-0" />
                   <span>Build Your Project</span>
                 </button>
               </div>
