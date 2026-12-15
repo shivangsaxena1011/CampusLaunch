@@ -21,13 +21,13 @@ interface OrbitalRigProps {
   pointer: React.MutableRefObject<{ x: number; y: number }>;
   hovered: React.MutableRefObject<boolean>;
   pulseTrigger: number;
+  isCompact: boolean;
 }
 
-function ParticleHalo() {
+function ParticleHalo({ count }: { count: number }) {
   const pointsRef = useRef<THREE.Points>(null);
 
   const { positions, colors } = useMemo(() => {
-    const count = 420;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const cBlue = new THREE.Color('#38BDF8');
@@ -35,7 +35,6 @@ function ParticleHalo() {
     const cWhite = new THREE.Color('#E0F2FE');
 
     for (let i = 0; i < count; i++) {
-      // Deterministic Fibonacci-inspired spiral distribution along tilted orbital shells
       const t = i / count;
       const angle = i * 2.399963;
       const shell = i % 3 === 0 ? 2.55 : i % 3 === 1 ? 3.2 : 3.9;
@@ -52,12 +51,13 @@ function ParticleHalo() {
       col[i * 3 + 2] = mix.b;
     }
     return { positions: pos, colors: col };
-  }, []);
+  }, [count]);
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * 0.06;
-      pointsRef.current.rotation.z += delta * 0.015;
+      pointsRef.current.rotation.y += dt * 0.06;
+      pointsRef.current.rotation.z += dt * 0.015;
     }
   });
 
@@ -79,40 +79,41 @@ function ParticleHalo() {
   );
 }
 
-function IsometricTiles() {
-  const tiles: { pos: [number, number, number]; color: string; delay: number; scale: [number, number, number] }[] = [
-    { pos: [-2.05, -1.05, 0.65], color: '#38BDF8', delay: 0, scale: [0.42, 0.14, 0.42] },
-    { pos: [-1.45, -1.25, 1.35], color: '#F8FAFC', delay: 1.2, scale: [0.34, 0.12, 0.34] },
-    { pos: [2.05, -1.0, 0.55], color: '#6366F1', delay: 2.1, scale: [0.44, 0.14, 0.44] },
-    { pos: [1.55, -1.32, -1.15], color: '#2563EB', delay: 0.7, scale: [0.36, 0.12, 0.36] },
-    { pos: [-1.75, 1.18, -0.7], color: '#60A5FA', delay: 1.8, scale: [0.28, 0.28, 0.28] },
-    { pos: [1.95, 1.15, -0.45], color: '#E0E7FF', delay: 2.7, scale: [0.26, 0.26, 0.26] },
-  ];
+function IsometricTiles({ isCompact }: { isCompact: boolean }) {
+  const tiles: { pos: [number, number, number]; color: string; scale: [number, number, number] }[] = isCompact
+    ? [
+        { pos: [-1.95, -0.95, 0.55], color: '#38BDF8', scale: [0.38, 0.14, 0.38] },
+        { pos: [1.95, -0.9, 0.5], color: '#6366F1', scale: [0.4, 0.14, 0.4] },
+        { pos: [-1.7, 1.15, -0.6], color: '#60A5FA', scale: [0.26, 0.26, 0.26] },
+        { pos: [1.85, 1.1, -0.45], color: '#E0E7FF', scale: [0.24, 0.24, 0.24] },
+      ]
+    : [
+        { pos: [-2.05, -1.05, 0.65], color: '#38BDF8', scale: [0.42, 0.14, 0.42] },
+        { pos: [-1.45, -1.25, 1.35], color: '#F8FAFC', scale: [0.34, 0.12, 0.34] },
+        { pos: [2.05, -1.0, 0.55], color: '#6366F1', scale: [0.44, 0.14, 0.44] },
+        { pos: [1.55, -1.32, -1.15], color: '#2563EB', scale: [0.36, 0.12, 0.36] },
+        { pos: [-1.75, 1.18, -0.7], color: '#60A5FA', scale: [0.28, 0.28, 0.28] },
+        { pos: [1.95, 1.15, -0.45], color: '#E0E7FF', scale: [0.26, 0.26, 0.26] },
+      ];
 
   return (
     <group>
       {tiles.map((tile, idx) => (
         <Float
           key={idx}
-          speed={1.8 + idx * 0.15}
-          rotationIntensity={0.45}
-          floatIntensity={0.65}
-          floatingRange={[-0.12, 0.12]}
+          speed={1.7 + idx * 0.12}
+          rotationIntensity={0.4}
+          floatIntensity={0.55}
+          floatingRange={[-0.1, 0.1]}
         >
           <RoundedBox
             args={tile.scale}
             radius={0.04}
-            smoothness={4}
+            smoothness={isCompact ? 2 : 4}
             position={tile.pos}
             rotation={[0.4, 0.6 + idx * 0.4, 0.2]}
           >
-            <meshPhysicalMaterial
-              color={tile.color}
-              roughness={0.18}
-              metalness={0.25}
-              clearcoat={0.9}
-              clearcoatRoughness={0.1}
-            />
+            <meshStandardMaterial color={tile.color} roughness={0.18} metalness={0.35} />
           </RoundedBox>
         </Float>
       ))}
@@ -120,14 +121,15 @@ function IsometricTiles() {
   );
 }
 
-function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps) {
+function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger, isCompact }: OrbitalRigProps) {
   const rootRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const cageRef = useRef<THREE.Mesh>(null);
   const ring1Ref = useRef<THREE.Group>(null);
   const ring2Ref = useRef<THREE.Group>(null);
   const ring3Ref = useRef<THREE.Group>(null);
-  const coreMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const corePhysicalMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const coreStdMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const localPulse = useRef(0);
 
   useEffect(() => {
@@ -144,11 +146,11 @@ function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps
       localPulse.current = Math.max(0, localPulse.current - dt * 1.4);
     }
 
-    const boost = 1 + localPulse.current * 3.2 + (hovered.current ? 0.45 : 0);
+    const boost = 1 + localPulse.current * 3.0 + (hovered.current ? 0.45 : 0);
 
     if (rootRef.current) {
-      const targetRotY = pointer.current.x * 0.55;
-      const targetRotX = -pointer.current.y * 0.35;
+      const targetRotY = pointer.current.x * 0.5;
+      const targetRotX = -pointer.current.y * 0.3;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, dt * 4.5);
       rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetRotX, dt * 4.5);
     }
@@ -169,10 +171,18 @@ function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps
     if (ring2Ref.current) ring2Ref.current.rotation.z -= dt * 0.42 * boost;
     if (ring3Ref.current) ring3Ref.current.rotation.z += dt * 0.32 * boost;
 
-    if (coreMatRef.current) {
-      coreMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
-        coreMatRef.current.emissiveIntensity,
-        hovered.current ? 0.52 : 0.28 + localPulse.current * 0.5,
+    const targetEmissive = hovered.current ? 0.5 : 0.28 + localPulse.current * 0.45;
+    if (corePhysicalMatRef.current) {
+      corePhysicalMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        corePhysicalMatRef.current.emissiveIntensity,
+        targetEmissive,
+        dt * 5
+      );
+    }
+    if (coreStdMatRef.current) {
+      coreStdMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        coreStdMatRef.current.emissiveIntensity,
+        targetEmissive,
         dt * 5
       );
     }
@@ -180,27 +190,38 @@ function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps
 
   return (
     <group ref={rootRef}>
-      {/* Central Iridescent Sculpted Torus-Knot Core */}
-      <Float speed={2.2} rotationIntensity={0.2} floatIntensity={0.4}>
+      {/* Central Sculpted Torus-Knot Core */}
+      <Float speed={2.1} rotationIntensity={0.2} floatIntensity={0.35}>
         <mesh ref={coreRef}>
-          <torusKnotGeometry args={[0.82, 0.26, 200, 36, 2, 3]} />
-          <meshPhysicalMaterial
-            ref={coreMatRef}
-            color="#3B82F6"
-            emissive="#1D4ED8"
-            emissiveIntensity={0.28}
-            roughness={0.08}
-            metalness={0.38}
-            clearcoat={1}
-            clearcoatRoughness={0.04}
-            iridescence={1}
-            iridescenceIOR={1.5}
-          />
+          <torusKnotGeometry args={isCompact ? [0.78, 0.24, 112, 22, 2, 3] : [0.82, 0.26, 168, 32, 2, 3]} />
+          {isCompact ? (
+            <meshStandardMaterial
+              ref={coreStdMatRef}
+              color="#3B82F6"
+              emissive="#1D4ED8"
+              emissiveIntensity={0.32}
+              roughness={0.14}
+              metalness={0.48}
+            />
+          ) : (
+            <meshPhysicalMaterial
+              ref={corePhysicalMatRef}
+              color="#3B82F6"
+              emissive="#1D4ED8"
+              emissiveIntensity={0.28}
+              roughness={0.08}
+              metalness={0.38}
+              clearcoat={1}
+              clearcoatRoughness={0.05}
+              iridescence={0.9}
+              iridescenceIOR={1.45}
+            />
+          )}
         </mesh>
 
         {/* Translucent Geodesic Cage */}
         <mesh ref={cageRef}>
-          <icosahedronGeometry args={[1.48, 1]} />
+          <icosahedronGeometry args={[1.46, 1]} />
           <meshBasicMaterial color="#93C5FD" wireframe transparent opacity={0.22} />
         </mesh>
       </Float>
@@ -209,12 +230,12 @@ function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps
       <group rotation={[Math.PI * 0.36, Math.PI * 0.18, 0]}>
         <group ref={ring1Ref}>
           <mesh>
-            <torusGeometry args={[1.88, 0.022, 16, 120]} />
-            <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.8} metalness={0.8} roughness={0.15} />
+            <torusGeometry args={[1.86, 0.022, 12, isCompact ? 72 : 112]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.8} metalness={0.8} roughness={0.16} />
           </mesh>
-          <mesh position={[1.88, 0, 0]}>
-            <sphereGeometry args={[0.11, 24, 24]} />
-            <meshStandardMaterial color="#FFFFFF" emissive="#38BDF8" emissiveIntensity={1.6} />
+          <mesh position={[1.86, 0, 0]}>
+            <sphereGeometry args={[0.11, 16, 16]} />
+            <meshStandardMaterial color="#FFFFFF" emissive="#38BDF8" emissiveIntensity={1.5} />
           </mesh>
         </group>
       </group>
@@ -223,48 +244,48 @@ function OrbitalLaunchpadRig({ pointer, hovered, pulseTrigger }: OrbitalRigProps
       <group rotation={[-Math.PI * 0.28, -Math.PI * 0.24, Math.PI * 0.14]}>
         <group ref={ring2Ref}>
           <mesh>
-            <torusGeometry args={[2.22, 0.018, 16, 120]} />
+            <torusGeometry args={[2.2, 0.018, 12, isCompact ? 72 : 112]} />
             <meshStandardMaterial color="#818CF8" emissive="#4F46E5" emissiveIntensity={0.65} metalness={0.8} roughness={0.2} />
           </mesh>
-          <mesh position={[-2.22, 0, 0]}>
+          <mesh position={[-2.2, 0, 0]}>
             <octahedronGeometry args={[0.13, 0]} />
             <meshStandardMaterial color="#C7D2FE" emissive="#6366F1" emissiveIntensity={1.4} />
           </mesh>
         </group>
       </group>
 
-      {/* Orbital Track 3 + Subtle Outer Halo */}
+      {/* Orbital Track 3 */}
       <group rotation={[Math.PI * 0.45, -Math.PI * 0.08, Math.PI * 0.42]}>
         <group ref={ring3Ref}>
           <mesh>
-            <torusGeometry args={[2.6, 0.012, 12, 128]} />
+            <torusGeometry args={[2.56, 0.012, 10, isCompact ? 64 : 112]} />
             <meshBasicMaterial color="#60A5FA" transparent opacity={0.45} />
           </mesh>
-          <mesh position={[0, 2.6, 0]}>
-            <sphereGeometry args={[0.08, 16, 16]} />
+          <mesh position={[0, 2.56, 0]}>
+            <sphereGeometry args={[0.08, 12, 12]} />
             <meshStandardMaterial color="#FFFFFF" emissive="#93C5FD" emissiveIntensity={1.5} />
           </mesh>
         </group>
       </group>
 
-      {/* Illuminated Launchpad Base Grid Rings */}
-      <group position={[0, -1.65, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* Illuminated Launchpad Base Rings */}
+      <group position={[0, -1.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh>
-          <ringGeometry args={[1.4, 1.44, 72]} />
+          <ringGeometry args={[1.38, 1.42, 64]} />
           <meshBasicMaterial color="#38BDF8" transparent opacity={0.35} side={THREE.DoubleSide} />
         </mesh>
         <mesh>
-          <ringGeometry args={[2.1, 2.13, 84]} />
+          <ringGeometry args={[2.06, 2.09, 64]} />
           <meshBasicMaterial color="#6366F1" transparent opacity={0.24} side={THREE.DoubleSide} />
         </mesh>
         <mesh>
-          <circleGeometry args={[1.38, 64]} />
-          <meshBasicMaterial color="#1E3A8A" transparent opacity={0.22} />
+          <circleGeometry args={[1.36, 48]} />
+          <meshBasicMaterial color="#1E3A8A" transparent opacity={0.2} />
         </mesh>
       </group>
 
-      <IsometricTiles />
-      <ParticleHalo />
+      <IsometricTiles isCompact={isCompact} />
+      <ParticleHalo count={isCompact ? 160 : 300} />
     </group>
   );
 }
@@ -284,15 +305,34 @@ export const Hero3DLaunchpad: React.FC = () => {
   const hovered = useRef(false);
   const [pulseTrigger, setPulseTrigger] = useState(0);
   const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    () => (typeof document !== 'undefined' ? document.visibilityState === 'visible' : true)
+  );
+  const [isCompact, setIsCompact] = useState(
+    () => typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches)
+  );
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const onMotion = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onMotion);
+
+    const onResize = () => {
+      setIsCompact(window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const onVis = () => setTabVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      mq.removeEventListener('change', onMotion);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, []);
 
   useEffect(() => {
@@ -307,6 +347,7 @@ export const Hero3DLaunchpad: React.FC = () => {
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isCompact) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     pointer.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -331,29 +372,34 @@ export const Hero3DLaunchpad: React.FC = () => {
       onClick={() => {
         setPulseTrigger((c) => c + 1);
       }}
-      className="w-full h-full cursor-grab active:cursor-grabbing select-none"
-      aria-label="Interactive 3D CampusLaunch sculpture — move cursor or click to energize orbit"
+      className="w-full h-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
+      aria-label="Interactive 3D CampusLaunch sculpture — move cursor or tap to energize orbit"
     >
       <WebGLErrorBoundary fallback={<Static3DFallback />}>
         <Canvas
-          dpr={[1, 2]}
-          camera={{ position: [0, 0.35, 6.4], fov: 44 }}
-          frameloop={inView ? 'always' : 'never'}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          dpr={isCompact ? [1, 1.35] : [1, 1.75]}
+          camera={{ position: [0, 0.35, isCompact ? 7.0 : 6.4], fov: 44 }}
+          frameloop={inView && tabVisible ? 'always' : 'never'}
+          gl={{ antialias: !isCompact, alpha: true, powerPreference: 'default' }}
         >
-          <ambientLight intensity={0.75} color="#DBEAFE" />
-          <directionalLight position={[5, 6, 5]} intensity={2.1} color="#FFFFFF" />
-          <pointLight position={[-4, 2, 3]} intensity={3.2} color="#38BDF8" />
-          <pointLight position={[4, -3, 2]} intensity={2.8} color="#6366F1" />
+          <ambientLight intensity={0.8} color="#DBEAFE" />
+          <directionalLight position={[5, 6, 5]} intensity={2.0} color="#FFFFFF" />
+          <pointLight position={[-4, 2, 3]} intensity={3.0} color="#38BDF8" />
+          <pointLight position={[4, -3, 2]} intensity={2.6} color="#6366F1" />
 
           {/* Procedural inline studio reflections — zero external HDRI CDN requests (CSP-safe) */}
-          <Environment resolution={256} frames={1}>
+          <Environment resolution={isCompact ? 64 : 128} frames={1}>
             <Lightformer form="rect" intensity={3} color="#FFFFFF" position={[0, 5, 2]} scale={[8, 2, 1]} rotation={[Math.PI / 2, 0, 0]} />
             <Lightformer form="ring" intensity={2.5} color="#38BDF8" position={[-5, 1, 3]} scale={4} rotation={[0, Math.PI / 2, 0]} />
             <Lightformer form="rect" intensity={2.2} color="#6366F1" position={[5, -2, -2]} scale={[6, 3, 1]} rotation={[0, -Math.PI / 2, 0]} />
           </Environment>
 
-          <OrbitalLaunchpadRig pointer={pointer} hovered={hovered} pulseTrigger={pulseTrigger} />
+          <OrbitalLaunchpadRig
+            pointer={pointer}
+            hovered={hovered}
+            pulseTrigger={pulseTrigger}
+            isCompact={isCompact}
+          />
         </Canvas>
       </WebGLErrorBoundary>
     </div>

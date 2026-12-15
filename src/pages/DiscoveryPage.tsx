@@ -42,6 +42,7 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
   const [hideExpired, setHideExpired] = useState(true);
   const [hideSamples, setHideSamples] = useState(false);
   const [sortBy, setSortBy] = useState<'newest' | 'deadline'>('newest');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const baseOpportunities = useMemo(
     () =>
@@ -115,56 +116,70 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
     <div className="bg-slate-50 min-h-screen">
       {/* Header Banner */}
       <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-semibold">
                 <Briefcase className="w-3.5 h-3.5" />
                 Explore Internships
               </div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+              <h1 className="text-2xl sm:text-4xl font-bold text-slate-900">
                 Student Internship Directory
               </h1>
-              <p className="text-sm sm:text-base text-slate-600">
-                Filter across 14 technical domains, view required skills and eligibility, and apply directly with your resume and student profile.
+              <p className="text-xs sm:text-base text-slate-600">
+                Filter by domain, skills, or work mode and apply cleanly with your resume.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => navigate('/apply')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors"
               >
-                General Application Form
+                Apply Now
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/build-project')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-slate-800 text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-slate-800 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Code2 className="w-4 h-4 text-blue-600" />
-                Build a Project Instead
+                Build Project
               </button>
             </div>
           </div>
 
-          {/* Search & Select Controls */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div className="md:col-span-4 relative">
+          {/* Search + Mobile Filter Toggle */}
+          <div className="mt-6 flex gap-2 items-center">
+            <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="discovery-search"
+                name="search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search title, skill, or organization..."
+                placeholder="Search title, skill, or org..."
                 aria-label="Search internships"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((v) => !v)}
+              className="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 shrink-0"
+              aria-expanded={showMobileFilters}
+            >
+              <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+              Filters
+            </button>
+          </div>
 
-            <div className="md:col-span-3">
+          {/* Select Controls (Always visible md+, collapsible on mobile) */}
+          <div className={`${showMobileFilters ? 'grid' : 'hidden'} md:grid grid-cols-1 md:grid-cols-12 gap-3 mt-3`}>
+            <div className="md:col-span-5">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
@@ -180,21 +195,21 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
               </select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <select
                 value={selectedMode}
                 onChange={(e) => setSelectedMode(e.target.value)}
                 aria-label="Filter by work mode"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="all">All Modes</option>
+                <option value="all">All Work Modes</option>
                 <option value="online">Remote</option>
                 <option value="hybrid">Hybrid</option>
                 <option value="offline">On-site</option>
               </select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <select
                 value={selectedComp}
                 onChange={(e) => setSelectedComp(e.target.value)}
@@ -219,12 +234,12 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
             </div>
           </div>
 
-          {/* Quick Domain Pills */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Horizontal Swipeable Domain Strip on Mobile, Wrapped on Desktop */}
+          <div className="mt-4 flex overflow-x-auto no-scrollbar sm:flex-wrap gap-2 pb-1">
             <button
               type="button"
               onClick={() => setSelectedCategory('')}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 selectedCategory === ''
                   ? 'bg-blue-600 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -237,7 +252,7 @@ export const DiscoveryPage: React.FC<DiscoveryPageProps> = ({
                 key={domain}
                 type="button"
                 onClick={() => setSelectedCategory(selectedCategory === domain ? '' : domain)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   selectedCategory.toLowerCase() === domain.toLowerCase()
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
