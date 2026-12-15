@@ -57,7 +57,7 @@ CREATE POLICY "student_project_inquiries_select_owner_or_admin"
   TO authenticated
   USING (
     student_id = auth.uid()
-    OR public.current_user_role() = 'admin'
+    OR public.is_admin()
   );
 
 -- Only admins can update inquiry status/notes
@@ -66,8 +66,8 @@ CREATE POLICY "student_project_inquiries_update_admin"
   ON public.student_project_inquiries
   FOR UPDATE
   TO authenticated
-  USING (public.current_user_role() = 'admin')
-  WITH CHECK (public.current_user_role() = 'admin');
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- Least-privilege table grants
 REVOKE ALL ON TABLE public.student_project_inquiries FROM PUBLIC, anon, authenticated;
@@ -82,7 +82,7 @@ CREATE POLICY "applications_insert_student"
   TO authenticated
   WITH CHECK (
     student_id = auth.uid()
-    AND consent = true
+    AND applicant_consent = true
   );
 
 -- 4. Private Storage bucket for student resumes
@@ -114,7 +114,7 @@ CREATE POLICY "resumes_insert_own_folder"
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
--- Students can view/download their own resumes; admins and internship organizers can read applicant resumes
+-- Students can view/download their own resumes; admins and organizers with matching opportunity applications can read them
 DROP POLICY IF EXISTS "resumes_select_owner_organizer_admin" ON storage.objects;
 CREATE POLICY "resumes_select_owner_organizer_admin"
   ON storage.objects
@@ -124,7 +124,17 @@ CREATE POLICY "resumes_select_owner_organizer_admin"
     bucket_id = 'resumes'
     AND (
       (storage.foldername(name))[1] = auth.uid()::text
-      OR public.current_user_role() IN ('admin', 'organizer')
+      OR public.is_admin()
+      OR (
+        public.is_organizer()
+        AND EXISTS (
+          SELECT 1
+          FROM public.applications a
+          JOIN public.opportunities o ON o.id = a.opportunity_id
+          WHERE a.resume_reference = ('storage://resumes/' || name)
+            AND o.created_by = auth.uid()
+        )
+      )
     )
   );
 

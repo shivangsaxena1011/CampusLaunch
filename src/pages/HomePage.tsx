@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
   Search,
   ArrowRight,
@@ -22,6 +22,8 @@ import { Opportunity } from '../types';
 import { OpportunityCard } from '../components/common/OpportunityCard';
 import { INTERNSHIP_DOMAINS, PROJECT_DOMAINS } from '../config/branding';
 import { isValidEmail } from '../utils/storage';
+
+const Hero3DLaunchpad = lazy(() => import('../components/three/Hero3DLaunchpad'));
 
 interface HomePageProps {
   opportunities: Opportunity[];
@@ -193,8 +195,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-white border-b border-slate-200/80 cl-hero-grid">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22 lg:py-26">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                 Student Internships &amp; Practical Project Mentorship
@@ -253,64 +255,50 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            {/* Right Interactive Career Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 p-1 shadow-xl shadow-blue-900/10">
-                <div className="rounded-[1.35rem] bg-white p-6 sm:p-7 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <Briefcase className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">Student Launchpad</p>
-                        <h2 className="text-base font-bold text-slate-900">Career &amp; Project Workspace</h2>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
-                      14 Tracks
-                    </span>
-                  </div>
+            {/* Right Interactive 3D WebGL Launchpad Stage */}
+            <div className="lg:col-span-6">
+              <div className="relative h-[400px] sm:h-[460px] lg:h-[500px] rounded-[2rem] overflow-hidden bg-gradient-to-br from-slate-950 via-[#0F2460] to-[#312E81] border border-blue-500/30 shadow-2xl shadow-blue-950/20">
+                {/* Ambient Glow Backdrop */}
+                <div
+                  className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl"
+                  aria-hidden="true"
+                />
+                <div
+                  className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/25 blur-3xl"
+                  aria-hidden="true"
+                />
 
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">Structured Internship Discovery</p>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          Filter opportunities by domain, required skills, duration, and remote/hybrid/on-site mode.
-                        </p>
-                      </div>
+                {/* Interactive WebGL Canvas */}
+                <Suspense
+                  fallback={
+                    <div className="w-full h-full flex items-center justify-center text-blue-200 text-xs font-medium">
+                      Loading interactive 3D launchpad...
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">Verified Application &amp; Resume Workflow</p>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          Submit your resume, academic details, GitHub/LinkedIn, and track application status live.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">Build Your Project With CampusLaunch</p>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          Get mentorship for prototype engineering, final-year planning, and production deployment.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  }
+                >
+                  <Hero3DLaunchpad />
+                </Suspense>
 
-                  <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
-                    <span>Ready to start your application?</span>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/apply')}
-                      className="font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
-                    >
-                      Apply Now <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                {/* Top Floating Glass Pill (Interactive hint) */}
+                <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-sky-100">
+                    <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
+                    Interactive 3D Launchpad · Move cursor or click
+                  </span>
+                  <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-blue-500/20 backdrop-blur-md border border-blue-300/30 text-[10px] font-bold text-blue-100 uppercase tracking-wider">
+                    14 Tech Tracks
+                  </span>
+                </div>
+
+                {/* Bottom Layered Frosted Glass Cards (Webflow Glassmorphism Aesthetic) */}
+                <div className="pointer-events-none absolute bottom-4 left-4 right-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 p-3.5 shadow-lg">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Internships</p>
+                    <p className="text-xs font-bold text-slate-900 mt-0.5">Verified Skill &amp; Resume Workflow</p>
+                  </div>
+                  <div className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 p-3.5 shadow-lg">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Mentored Builds</p>
+                    <p className="text-xs font-bold text-slate-900 mt-0.5">Prototypes &amp; Final-Year Guidance</p>
                   </div>
                 </div>
               </div>
