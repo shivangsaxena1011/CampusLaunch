@@ -511,6 +511,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     id="home-contact-name"
                     name="name"
                     type="text"
+                    autoComplete="name"
                     required
                     value={contact.name}
                     onChange={(e) => setContact({ ...contact, name: e.target.value })}
@@ -522,6 +523,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     id="home-contact-email"
                     name="email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={contact.email}
                     onChange={(e) => setContact({ ...contact, email: e.target.value })}

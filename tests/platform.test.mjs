@@ -110,3 +110,11 @@ test('storage helpers format stipends only when confirmed and validate URLs safe
   assert.match(storageSrc, /export function isValidPhone/);
   assert.match(storageSrc, /export function safeExternalHref/);
 });
+
+test('3D hero uses CSP-safe inline Lightformer lighting and pauses off-screen or hidden tabs', () => {
+  const hero3d = fs.readFileSync(path.join(ROOT, 'src/components/three/Hero3DLaunchpad.tsx'), 'utf8');
+  assert.match(hero3d, /Lightformer/);
+  assert.equal(/\bpreset=/.test(hero3d), false, 'Environment preset must not be used (avoids external HDRI CDN fetch blocked by CSP)');
+  assert.match(hero3d, /IntersectionObserver/);
+  assert.match(hero3d, /visibilitychange/);
+});

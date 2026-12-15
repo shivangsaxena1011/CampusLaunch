@@ -12,6 +12,7 @@ CampusLaunch is a standalone student internship and practical project-opportunit
 - **Transparent Internship Listings**: Displays role descriptions, required skills, eligibility, duration, and remote/hybrid/on-site work modes. Stipends, vacancy counts, and deadlines appear only when confirmed, and sample preview listings are visibly badged.
 - **Structured Application Workflow & Private Resume Storage**: Collects academic course/year details, technical skills, GitHub/LinkedIn links, motivation statement, explicit applicant consent, and PDF/DOC/DOCX resume uploads stored privately via Supabase Storage with signed URL access and duplicate-application prevention.
 - **Build Your Project With CampusLaunch**: Dedicated mentorship track for students who need help choosing a topic, scoping architecture, building a working prototype, writing documentation, or deploying a project across 8 technical categories.
+- **Interactive 3D Launchpad Hero**: Adaptive WebGL scene featuring the CampusLaunch career rocket, project blueprint slab, and graduation cap/track emblem with mobile performance scaling and reduced-motion support.
 - **Role-Based Dashboards & Security**:
   - **Students**: Saved internships, application status tracking, profile completion, and data-erasure requests.
   - **Organizers / Moderators / Admins**: Internship creation and moderation queue, signed-URL applicant resume review, student project inquiry tracking, report handling, and moderation audit logs backed by PostgreSQL Row-Level Security (RLS).
@@ -20,7 +21,7 @@ CampusLaunch is a standalone student internship and practical project-opportunit
 
 ## Tech Stack
 
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS 3, Lucide Icons
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS 3, Lucide Icons, Three.js (`@react-three/fiber` + `@react-three/drei`)
 - **Backend & Database**: Supabase (PostgreSQL, Row-Level Security, Supabase Auth with Email/Password + Google OAuth, Private Storage Buckets)
 - **Linting, Testing & Hosting**: Oxlint, Node.js Built-in Test Runner (`node --test`), Cloudflare Workers Static Assets (`wrangler.jsonc` SPA routing + `public/_headers` CSP security headers)
 
@@ -34,7 +35,8 @@ CampusLaunch is a standalone student internship and practical project-opportunit
 │   ├── components/
 │   │   ├── applications/       # Shared structured InternshipApplicationForm + resume upload
 │   │   ├── common/             # Navbar, Footer, CampusLaunchLogo, OpportunityCard, StatusBadge, ToastContainer
-│   │   └── modals/             # InternalApplicationModal, ExternalRedirectModal, ReportModal, SqlMigrationModal
+│   │   ├── modals/             # InternalApplicationModal, ExternalRedirectModal, ReportModal, SqlMigrationModal
+│   │   └── three/              # Hero3DLaunchpad interactive WebGL launchpad scene
 │   ├── config/
 │   │   └── branding.ts         # Standalone branding config, 14 internship domains & 8 project categories
 │   ├── lib/
